@@ -185,6 +185,11 @@ export class RadarApi {
     return this.chamar('GET', '/me/sessions');
   }
 
+  /** Apaga favoritos, carteira, alertas, notificações e preferências; a conta continua. */
+  apagarMeusDados(senha: string): Promise<void> {
+    return this.chamar('DELETE', '/me/data', { senha });
+  }
+
   // ---------- carteira
   carteira(): Promise<{ posicoes: Posicao[]; resumo: ResumoCarteira; aviso: string }> {
     return this.chamar('GET', '/portfolio');

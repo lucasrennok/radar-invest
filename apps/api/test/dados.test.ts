@@ -220,3 +220,25 @@ describe('LGPD e administração', () => {
     await isolado.fechar();
   });
 });
+
+describe('apagar meus dados (manter conta)', () => {
+  it('zera favoritos, carteira, alertas, notificações e preferências, mas o login continua', async () => {
+    const u = await t.novoUsuario();
+    await t.app.inject({ method: 'POST', url: '/favorites', headers: u.auth, payload: { ticker: 'PETR4' } });
+    await t.app.inject({ method: 'POST', url: '/portfolio', headers: u.auth, payload: { ticker: 'PETR4', quantidade: 1, preco: 30 } });
+    await t.app.inject({
+      method: 'POST',
+      url: '/alerts',
+      headers: u.auth,
+      payload: { ticker: 'PETR4', condicao: 'preco_abaixo', valor: 10 },
+    });
+    await t.app.inject({ method: 'PATCH', url: '/me/preferences', headers: u.auth, payload: { resumoDiario: true } });
+    expect((await t.app.inject({ method: 'DELETE', url: '/me/data', headers: u.auth, payload: { senha: 'errada' } })).statusCode).toBe(401);
+    expect((await t.app.inject({ method: 'DELETE', url: '/me/data', headers: u.auth, payload: { senha: u.senha } })).statusCode).toBe(204);
+    expect((await t.app.inject({ method: 'GET', url: '/favorites', headers: u.auth })).json()).toHaveLength(0);
+    expect((await t.app.inject({ method: 'GET', url: '/portfolio', headers: u.auth })).json().posicoes).toHaveLength(0);
+    expect((await t.app.inject({ method: 'GET', url: '/alerts', headers: u.auth })).json()).toHaveLength(0);
+    expect((await t.app.inject({ method: 'GET', url: '/me', headers: u.auth })).json().preferencias).toEqual({});
+    expect((await t.app.inject({ method: 'POST', url: '/auth/login', payload: { email: u.email, senha: u.senha } })).statusCode).toBe(200);
+  });
+});

@@ -86,6 +86,22 @@ export async function rotasMe(app: FastifyInstance, ctx: Contexto): Promise<void
     };
   });
 
+  /** "Zerar" a conta: apaga favoritos, carteira, alertas, notificações e preferências, mas mantém o login. */
+  app.delete('/me/data', { config: { rateLimit: { max: 5, timeWindow: '1 minute' } } }, async (req, reply) => {
+    const { senha } = validar(z.object({ senha: z.string().min(1).max(200) }), req.body);
+    const u = await usuarioAtual(req.sessao!.usuarioId);
+    if (!(await conferirSenha(u.senhaHash, senha))) throw naoAutorizado('Senha incorreta.');
+    await db.transaction(async (tx) => {
+      await tx.delete(favoritos).where(eq(favoritos.usuarioId, u.id));
+      await tx.delete(posicoes).where(eq(posicoes.usuarioId, u.id));
+      await tx.delete(alertas).where(eq(alertas.usuarioId, u.id));
+      await tx.delete(notificacoes).where(eq(notificacoes.usuarioId, u.id));
+      await tx.update(usuarios).set({ preferencias: {}, atualizadoEm: new Date() }).where(eq(usuarios.id, u.id));
+    });
+    await auditoria.registrar('dados_apagados', u.id, req.ip);
+    return reply.code(204).send();
+  });
+
   /** Exclusão da conta e de todos os dados (LGPD). Pede a senha de novo. */
   app.delete('/me', { config: { rateLimit: { max: 5, timeWindow: '1 minute' } } }, async (req, reply) => {
     const { senha } = validar(z.object({ senha: z.string().min(1).max(200) }), req.body);
