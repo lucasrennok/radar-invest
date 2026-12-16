@@ -1,0 +1,58 @@
+{
+  "name": "radar-invest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plataforma de métricas de investimentos (ações, FIIs, renda fixa) com app desktop e mobile, alertas e notícias.",
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/desktop"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "npm run build -w packages/shared && npm run build -w apps/api && npm run build -w apps/desktop",
+    "test": "npm run build -w packages/shared && npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test",
+    "dev:api": "npm run dev -w apps/api",
+    "dev:desktop": "npm run dev -w apps/desktop",
+    "prepare": "husky || true"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.20.8",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.0"
+    },
+    "semver": "^7.8.6"
+  },
+  "type": "module",
+  "lint-staged": {
+    "*.{ts,tsx,js}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,yml,yaml,css,html}": [
+      "prettier --write"
+    ]
+  }
+}

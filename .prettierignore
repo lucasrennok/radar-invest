@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-electron
+release
+coverage
+package-lock.json
+apps/api/drizzle
+apps/mobile/.expo
+*.md
