@@ -115,3 +115,16 @@ describe('validação', () => {
     expect(ok.email).toBe('a@b.com');
   });
 });
+
+import { definirIdiomaFormatacao, formatarPercentual as fp, formatarReais as fr } from '../src/format.js';
+describe('formatação por idioma', () => {
+  it('escreve em pt e em en', () => {
+    definirIdiomaFormatacao('pt');
+    expect(fr(1234.5).replace(/\s/g, ' ')).toBe('R$ 1.234,50');
+    expect(fp(1.234, 1, true)).toBe('+1,2%');
+    definirIdiomaFormatacao('en');
+    expect(fr(1234.5)).toBe('R$1,234.50');
+    expect(fp(-1.234, 1, true)).toBe('-1.2%');
+    definirIdiomaFormatacao('pt');
+  });
+});
