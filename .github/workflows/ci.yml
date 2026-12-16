@@ -1,0 +1,44 @@
+# Verificação completa (lint, formatação, tipos e testes de regressão).
+# Manual por padrão: rode em Actions → CI → Run workflow.
+# Para rodar sozinho em push/PR, crie a variável do repositório ACTIONS_ENABLED=true e descomente "push"/"pull_request".
+name: CI
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches: [main]
+  # pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    if: github.event_name == 'workflow_dispatch' || vars.ACTIONS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build -w packages/shared
+      - run: npm run typecheck
+      - run: npm test
+      - name: Tipos do app mobile
+        working-directory: apps/mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc --noEmit

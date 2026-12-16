@@ -1,0 +1,75 @@
+# Deploy da API no seu servidor via SSH (docker compose). Manual, com confirmação.
+# Secrets: DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY (chave privada), DEPLOY_KNOWN_HOSTS (saída de ssh-keyscan do host).
+# No servidor o repositório já deve estar clonado em ~/radar-invest com o .env preenchido (docs/deploy.md).
+name: Deploy API
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch, tag ou commit para publicar'
+        default: main
+      confirmar:
+        description: 'Digite DEPLOY para confirmar'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  testes:
+    if: inputs.confirmar == 'DEPLOY'
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build -w packages/shared
+      - run: npm test -w packages/shared && npm test -w apps/api
+
+  deploy:
+    needs: testes
+    runs-on: ubuntu-latest
+    environment: producao
+    steps:
+      - name: Configura SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Atualiza e sobe (com rollback se o health falhar)
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          ssh "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" REF="$REF" 'bash -s' < <(cat <<'SCRIPT'
+          set -euo pipefail
+          cd ~/radar-invest
+          anterior=$(git rev-parse HEAD)
+          git fetch --all --tags --prune
+          git checkout --detach "$REF"
+          docker compose run --rm backup sh /backup.sh
+          VERSAO=$(git rev-parse --short HEAD) docker compose up -d --build api
+          for i in $(seq 1 30); do
+            if docker compose exec -T api node -e "fetch('http://127.0.0.1:3333/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"; then
+              echo "deploy ok: $(git rev-parse --short HEAD)"; exit 0
+            fi
+            sleep 2
+          done
+          echo "health falhou, voltando para $anterior"
+          git checkout --detach "$anterior"
+          docker compose up -d --build api
+          exit 1
+          SCRIPT
+          )

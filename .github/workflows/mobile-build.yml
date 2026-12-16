@@ -1,0 +1,48 @@
+# Build do app Android/iOS na nuvem do Expo (EAS). Manual.
+# Requer o secret EXPO_TOKEN (expo.dev → Account settings → Access tokens) e o projectId no app.json.
+name: Mobile (EAS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      plataforma:
+        type: choice
+        options: [android, ios, all]
+        default: android
+      perfil:
+        type: choice
+        options: [preview, production]
+        default: preview
+
+permissions:
+  contents: read
+
+jobs:
+  eas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Build do shared
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build -w packages/shared
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Instala e verifica
+        working-directory: apps/mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc --noEmit
+      - name: Build
+        working-directory: apps/mobile
+        run: eas build --platform ${{ inputs.plataforma }} --profile ${{ inputs.perfil }} --non-interactive --no-wait

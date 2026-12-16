@@ -1,0 +1,72 @@
+# Gera o instalador .exe do Windows (NSIS) e anexa a um Release em rascunho.
+# Manual: Actions → Desktop (.exe) → Run workflow → informe a versão (ex.: 0.1.0).
+# Assinatura opcional: secrets WIN_CSC_LINK (pfx em base64) e WIN_CSC_KEY_PASSWORD.
+name: Desktop (.exe)
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: 'Versão (ex.: 0.1.0)'
+        required: true
+      criar_release:
+        description: 'Criar Release em rascunho com o .exe'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Valida e ajusta a versão
+        working-directory: apps/desktop
+        shell: bash
+        env:
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          [[ "$VERSAO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Versão inválida: use 1.2.3"; exit 1; }
+          npm version "$VERSAO" --no-git-tag-version --allow-same-version
+      - run: npm run build -w packages/shared
+      - run: npm test -w apps/desktop
+      - name: Gera o instalador
+        working-directory: apps/desktop
+        env:
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist:win
+      - name: SHA-256 do instalador
+        shell: pwsh
+        run: Get-ChildItem apps/desktop/release/*.exe | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash)  $($_.Name)" } | Tee-Object apps/desktop/release/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RadarInvest-Setup-${{ inputs.versao }}
+          path: |
+            apps/desktop/release/*.exe
+            apps/desktop/release/SHA256SUMS.txt
+          retention-days: 14
+      - name: Release em rascunho
+        if: inputs.criar_release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSAO: ${{ inputs.versao }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          gh release create "desktop-v$VERSAO" apps/desktop/release/*.exe apps/desktop/release/SHA256SUMS.txt \
+            --repo "$REPO" --draft --title "Radar Invest Desktop $VERSAO" \
+            --notes "Instalador do Windows. Confira o SHA-256 em SHA256SUMS.txt."
