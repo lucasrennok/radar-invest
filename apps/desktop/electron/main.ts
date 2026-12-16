@@ -28,7 +28,11 @@ let saindo = false;
 let sessaoEmMemoria: string | null = null;
 
 // Uma instância só: abrir de novo traz a janela existente para frente.
-if (!app.requestSingleInstanceLock()) app.exit(0); // sai na hora, sem abrir janela
+if (!app.requestSingleInstanceLock()) {
+  // Já existe um Radar Invest aberto (talvez minimizado na bandeja): ele recebe o foco e este sai.
+  console.log('Radar Invest já está aberto. Procure o ícone na bandeja do Windows (perto do relógio) ou feche o processo electron.exe.');
+  app.exit(0);
+}
 app.setAppUserModelId('br.radarinvest.desktop'); // necessário para notificações no Windows
 
 const icone = () => nativeImage.createFromPath(path.join(__dirname, '..', 'build', 'icon.png'));
