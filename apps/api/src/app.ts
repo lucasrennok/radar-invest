@@ -1,6 +1,7 @@
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
+import swagger from '@fastify/swagger';
 import websocket from '@fastify/websocket';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { lista, type Config } from './config.js';
@@ -115,6 +116,17 @@ export async function criarApp(deps: Dependencias): Promise<App> {
   await app.register(rateLimit, { max: config.RATE_LIMIT, timeWindow: '1 minute', keyGenerator: (req) => req.ip });
   await app.register(websocket, { options: { maxPayload: 4096 } });
 
+  const openapi = config.OPENAPI_ENABLED ? ['true', '1'].includes(config.OPENAPI_ENABLED) : config.NODE_ENV !== 'production';
+  if (openapi) {
+    await app.register(swagger, {
+      openapi: {
+        info: { title: 'Radar Invest API', version: '0.1.0', description: 'Rotas da plataforma. Veja docs/api.md.' },
+        components: { securitySchemes: { bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } } },
+        security: [{ bearer: [] }],
+      },
+    });
+  }
+
   app.decorateRequest('sessao', undefined);
   app.decorate('autenticar', async (req: FastifyRequest) => {
     const cabecalho = req.headers.authorization;
@@ -141,6 +153,8 @@ export async function criarApp(deps: Dependencias): Promise<App> {
       return reply.code(503).send({ status: 'erro', banco: 'falhou' });
     }
   });
+
+  if (openapi) app.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
 
   for (const rotas of [rotasAuth, rotasMe, rotasListas, rotasCarteira, rotasMercado, rotasAdmin, rotasTempoReal]) {
     await app.register(async (escopo) => rotas(escopo, ctx));

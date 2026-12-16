@@ -165,3 +165,12 @@ describe('segurança geral', () => {
     expect(r.json()).toHaveProperty('erro', 'NAO_ENCONTRADO');
   });
 });
+
+describe('OpenAPI (usado pela análise dinâmica)', () => {
+  it('lista as rotas fora de produção', async () => {
+    const r = await t.app.inject({ method: 'GET', url: '/openapi.json' });
+    expect(r.statusCode).toBe(200);
+    const caminhos = Object.keys(r.json().paths);
+    expect(caminhos).toEqual(expect.arrayContaining(['/auth/login', '/portfolio', '/favorites/{id}', '/market/quotes']));
+  });
+});

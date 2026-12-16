@@ -10,6 +10,10 @@ const esquema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3333),
   HOST: z.string().default('0.0.0.0'),
   DATABASE_URL: z.string().default(''),
+  /** Sem DATABASE_URL (só fora de produção): pasta do banco embutido. "memoria" = não grava em disco. */
+  LOCAL_DATA_DIR: z.string().default('.dados'),
+  /** Cria a conta de teste com dados de exemplo ao subir. Nunca em produção. */
+  DEMO_USER: booleano.default(false),
   /** Segredo dos tokens de acesso (mínimo 32 caracteres). */
   JWT_SECRET: z.string().min(32, 'JWT_SECRET precisa ter pelo menos 32 caracteres.'),
   ACCESS_TOKEN_MINUTES: z.coerce.number().int().min(1).max(120).default(15),
@@ -27,6 +31,8 @@ const esquema = z.object({
   ALERT_INTERVAL_SECONDS: z.coerce.number().int().min(15).max(3600).default(60),
   ALERT_COOLDOWN_MINUTES: z.coerce.number().int().min(1).max(1440).default(60),
   JOBS_ENABLED: booleano.default(true),
+  /** Publica /openapi.json (lista das rotas, usada pela análise dinâmica). Desligado em produção, a menos que ligue. */
+  OPENAPI_ENABLED: z.enum(['true', 'false', '1', '0']).optional(),
   EXPO_ACCESS_TOKEN: z.string().default(''),
   /** Tentativas por minuto, por IP, nas rotas de login/cadastro/renovação. */
   AUTH_RATE_LIMIT: z.coerce.number().int().min(1).max(10000).default(10),
@@ -43,6 +49,9 @@ export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!resultado.success) {
     const problemas = resultado.error.issues.map((i) => `- ${i.path.join('.')}: ${i.message}`).join('\n');
     throw new Error(`Configuração inválida:\n${problemas}`);
+  }
+  if (resultado.data.NODE_ENV === 'production' && resultado.data.DEMO_USER) {
+    throw new Error('DEMO_USER não pode ser usado em produção.');
   }
   if (resultado.data.NODE_ENV === 'production' && !resultado.data.DATABASE_URL) {
     throw new Error('DATABASE_URL é obrigatório em produção.');
