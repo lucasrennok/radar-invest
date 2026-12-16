@@ -1,14 +1,26 @@
 import { carregarConfig } from './config.js';
 import { conectarEmMemoria, conectarPostgres } from './db/client.js';
 import { criarApp } from './app.js';
+import { CONTA_DEMO, criarContaDemo } from './db/demo.js';
 
 const config = carregarConfig();
 // Sem DATABASE_URL (só fora de produção) usa um Postgres em memória: bom para testar o app rapidinho.
-const banco = config.DATABASE_URL ? conectarPostgres(config.DATABASE_URL) : await conectarEmMemoria();
+const pastaLocal = config.LOCAL_DATA_DIR === 'memoria' ? undefined : config.LOCAL_DATA_DIR;
+const banco = config.DATABASE_URL ? conectarPostgres(config.DATABASE_URL) : await conectarEmMemoria(pastaLocal);
 await banco.migrar();
 
-const { app, alertas, rotinas } = await criarApp({ config, banco });
-if (!config.DATABASE_URL) app.log.warn('Sem DATABASE_URL: usando banco em memória, os dados somem ao reiniciar.');
+const { app, ctx, alertas, rotinas } = await criarApp({ config, banco });
+if (!config.DATABASE_URL) {
+  app.log.warn(
+    pastaLocal
+      ? `Sem DATABASE_URL: usando banco local em "${pastaLocal}" (só para desenvolvimento).`
+      : 'Sem DATABASE_URL: banco em memória, os dados somem ao reiniciar.',
+  );
+}
+if (config.DEMO_USER) {
+  const criou = await criarContaDemo(ctx.db, ctx.cifra);
+  app.log.warn(`Conta de teste ${criou ? 'criada' : 'disponível'}: ${CONTA_DEMO.email} / ${CONTA_DEMO.senha}`);
+}
 if (config.MARKET_PROVIDER === 'brapi' && !config.BRAPI_TOKEN)
   app.log.warn('Sem BRAPI_TOKEN: a brapi limita bastante as consultas sem token.');
 if (config.JOBS_ENABLED) {

@@ -31,14 +31,15 @@ export function conectarPostgres(url: string): ConexaoBanco {
 }
 
 /**
- * Postgres em memória (PGlite, WASM), para testes e para rodar sem instalar nada.
- * Os dados somem quando o processo termina.
+ * Postgres embutido (PGlite, WASM), para testes e para rodar sem instalar nada.
+ * Sem `pasta`, fica em memória e os dados somem quando o processo termina.
+ * Com `pasta`, grava em disco e os dados ficam entre execuções.
  */
-export async function conectarEmMemoria(): Promise<ConexaoBanco> {
+export async function conectarEmMemoria(pasta?: string): Promise<ConexaoBanco> {
   const { PGlite } = await import('@electric-sql/pglite');
   const { drizzle } = await import('drizzle-orm/pglite');
   const { migrate } = await import('drizzle-orm/pglite/migrator');
-  const cliente = new PGlite();
+  const cliente = pasta ? new PGlite(pasta) : new PGlite();
   const db = drizzle(cliente, { schema }) as unknown as Banco;
   return {
     db,
