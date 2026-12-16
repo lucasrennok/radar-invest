@@ -3,13 +3,19 @@ import { serieMediaMovel } from '@radar/shared';
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useT } from '../i18n';
 
+/** Eixo de preço: até 1.000 com 2 casas; acima disso compacto (43 mil / 43K). */
+const eixoPreco = (v: number) =>
+  Math.abs(v) >= 1000
+    ? new Intl.NumberFormat(localeAtual(), { notation: 'compact', maximumFractionDigits: 1 }).format(v)
+    : new Intl.NumberFormat(localeAtual(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+
 /** Eixo do gráfico: valores inteiros, sem centavos (funciona em pt e en). */
 const reaisSemCentavos = (v: number) =>
   new Intl.NumberFormat(localeAtual(), { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(v);
 
 const data = (iso: string) => new Date(iso).toLocaleDateString(localeAtual(), { day: '2-digit', month: 'short' });
 
-export function GraficoPreco({ pontos, medias = true }: { pontos: PontoHistorico[]; medias?: boolean }) {
+export function GraficoPreco({ pontos, medias = true, altura = 320 }: { pontos: PontoHistorico[]; medias?: boolean; altura?: number }) {
   const t = useT();
   const precos = pontos.map((p) => p.fechamento);
   const mm20 = serieMediaMovel(precos, 20);
@@ -18,7 +24,7 @@ export function GraficoPreco({ pontos, medias = true }: { pontos: PontoHistorico
   const subiu = precos.length > 1 && precos.at(-1)! >= precos[0]!;
   const cor = subiu ? 'var(--alta)' : 'var(--baixa)';
   return (
-    <div style={{ width: '100%', height: 320 }}>
+    <div style={{ width: '100%', height: altura }}>
       <ResponsiveContainer>
         <ComposedChart data={dados} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <defs>
@@ -29,7 +35,7 @@ export function GraficoPreco({ pontos, medias = true }: { pontos: PontoHistorico
           </defs>
           <CartesianGrid stroke="var(--linha)" vertical={false} />
           <XAxis dataKey="data" tickFormatter={data} minTickGap={40} stroke="var(--texto-2)" fontSize={12} />
-          <YAxis domain={['auto', 'auto']} width={64} stroke="var(--texto-2)" fontSize={12} tickFormatter={(v: number) => v.toFixed(2)} />
+          <YAxis domain={['auto', 'auto']} width={64} stroke="var(--texto-2)" fontSize={12} tickFormatter={eixoPreco} />
           <Tooltip
             contentStyle={{ background: 'var(--fundo-2)', border: '1px solid var(--linha)', borderRadius: 8 }}
             labelFormatter={(l) => formatarData(String(l))}
