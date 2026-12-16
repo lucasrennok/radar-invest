@@ -1,3 +1,4 @@
+import { Monitor, Moon, Sun } from 'lucide-react';
 import { useT } from '../i18n';
 import { TEMAS } from '../lib/aparencia';
 import { useApp } from '../lib/contexto';
@@ -11,7 +12,7 @@ export function Aparencia() {
   const salvar = (p: Partial<ConfigLocal>) => void salvarConfig(p);
 
   return (
-    <Cartao titulo={t('🎨 Aparência e idioma')} className="largura-total">
+    <Cartao titulo={t('Aparência e idioma')} className="largura-total">
       <div className="linha" style={{ gap: '1.5rem' }}>
         <div>
           <p className="secundario">{t('Idioma')}</p>
@@ -39,11 +40,11 @@ export function Aparencia() {
           <div className="segmentado" role="radiogroup" aria-label={t('Modo')}>
             {(
               [
-                ['escuro', '🌙 Escuro'],
-                ['claro', '☀️ Claro'],
-                ['sistema', '💻 Sistema'],
+                ['escuro', 'Escuro', Moon],
+                ['claro', 'Claro', Sun],
+                ['sistema', 'Sistema', Monitor],
               ] as const
-            ).map(([id, nome]) => (
+            ).map(([id, nome, Icone]) => (
               <button
                 key={id}
                 role="radio"
@@ -51,7 +52,9 @@ export function Aparencia() {
                 className={config.modo === id ? 'ativo' : ''}
                 onClick={() => salvar({ modo: id })}
               >
-                {t(nome)}
+                <span className="com-icone">
+                  <Icone size={15} /> {t(nome)}
+                </span>
               </button>
             ))}
           </div>

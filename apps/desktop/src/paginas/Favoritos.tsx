@@ -1,3 +1,4 @@
+import { BellPlus, Trash2 } from 'lucide-react';
 import { formatarReais, type Favorito } from '@radar/shared';
 import { useState } from 'react';
 import { BuscaAtivo } from '../componentes/BuscaAtivo';
@@ -54,7 +55,6 @@ export function Favoritos() {
   return (
     <div className="pagina">
       <div className="topo">
-        <h1>{t('⭐ Favoritos')}</h1>
         <BuscaAtivo aoEscolher={adicionar} placeholder={t('Adicionar ação ou FII…')} />
       </div>
       {erro && <p className="erro">{erro}</p>}
@@ -91,8 +91,13 @@ export function Favoritos() {
                     {f.nota ?? '+ nota'}
                   </td>
                   <td className="num">
-                    <button className="link" onClick={() => ir(`/alertas?ticker=${f.ticker}`)} title={t('Criar alerta')}>
-                      🔔
+                    <button
+                      className="link"
+                      onClick={() => ir(`/alertas?ticker=${f.ticker}`)}
+                      title={t('Criar alerta')}
+                      aria-label={t('Criar alerta')}
+                    >
+                      <BellPlus size={17} />
                     </button>
                     <button
                       className="link perigo"
@@ -102,7 +107,7 @@ export function Favoritos() {
                         await lista.recarregar(true);
                       }}
                     >
-                      ✕
+                      <Trash2 size={17} />
                     </button>
                   </td>
                 </tr>

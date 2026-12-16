@@ -40,7 +40,6 @@ export function Configuracoes() {
 
   return (
     <div className="pagina">
-      <h1>{t('⚙️ Configurações')}</h1>
       {mensagem && <p className="sucesso">{mensagem}</p>}
       {erro && <p className="erro">{erro}</p>}
 
@@ -129,7 +128,7 @@ export function Configuracoes() {
           </p>
         </Cartao>
 
-        <Cartao titulo={t('🔒 Segurança')}>
+        <Cartao titulo={t('Segurança')}>
           <Campo rotulo={t('Senha atual')}>
             <input type="password" value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} autoComplete="current-password" />
           </Campo>
@@ -174,7 +173,7 @@ export function Configuracoes() {
           </button>
         </Cartao>
 
-        <Cartao titulo={t('🧹 Dados deste computador')}>
+        <Cartao titulo={t('Dados deste computador')}>
           <p className="secundario">
             {t(
               'O cache guarda cotações e telas já abertas. "Restaurar o app" volta ao padrão de fábrica: sai da conta, apaga a sessão salva, as configurações locais e o cache, e reinicia. Seus dados no servidor continuam lá.',
@@ -202,7 +201,7 @@ export function Configuracoes() {
           </div>
         </Cartao>
 
-        <Cartao titulo={t('📦 Meus dados (LGPD)')}>
+        <Cartao titulo={t('Meus dados (LGPD)')}>
           <button
             onClick={() =>
               executar(async () => {

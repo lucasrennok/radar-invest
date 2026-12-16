@@ -35,7 +35,6 @@ export function Admin() {
   return (
     <div className="pagina">
       <div className="topo">
-        <h1>{t('🛡️ Administração')}</h1>
         <button
           onClick={() =>
             api.admin.limparCache().then(

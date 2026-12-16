@@ -34,6 +34,8 @@ const respostas: Record<string, unknown> = {
     fonte: 'teste',
   },
   'GET /favorites': [],
+  'GET /alerts': [],
+  'GET /market/history/%5EBVSP': [{ data: '2026-12-15T00:00:00Z', fechamento: 131000 }],
   'GET /notifications': { itens: [], total: 0, naoLidas: 3 },
   'GET /portfolio': {
     posicoes: [{ id: 'p1', ticker: 'PETR4', tipo: 'acao', quantidade: 100, precoMedio: 30, dividendYield: null, atualizadoEm: '' }],
@@ -103,7 +105,7 @@ describe('app desktop', () => {
     fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'l@x.com' } });
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'senhaForte123' } });
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
-    expect(await screen.findByText(/Olá, Lucas/)).toBeTruthy();
+    expect(await screen.findByText('Resumo de hoje')).toBeTruthy();
     expect((await screen.findAllByText('PETR4')).length).toBeGreaterThan(0);
     // contador de não lidas no menu
     await waitFor(() => expect(screen.getByText('3')).toBeTruthy());
@@ -114,7 +116,7 @@ describe('app desktop', () => {
     fireEvent.change(await screen.findByLabelText('E-mail'), { target: { value: 'l@x.com' } });
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'senhaForte123' } });
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
-    await screen.findByText(/Olá, Lucas/);
+    await screen.findByText('Resumo de hoje');
     window.location.hash = '/calculadoras';
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     expect(await screen.findByText('Valor líquido')).toBeTruthy();
@@ -128,7 +130,7 @@ describe('app desktop', () => {
     fireEvent.change(await screen.findByLabelText('E-mail'), { target: { value: 'l@x.com' } });
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'senhaForte123' } });
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
-    await screen.findByText(/Olá, Lucas/);
+    await screen.findByText('Resumo de hoje');
     window.location.hash = '/carteira';
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     expect(await screen.findByText('Patrimônio')).toBeTruthy();

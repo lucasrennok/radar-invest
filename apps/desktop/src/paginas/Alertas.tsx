@@ -1,3 +1,4 @@
+import { Trash2 } from 'lucide-react';
 import { condicoesAlerta, formatarPercentual, formatarReais, type CondicaoAlerta, formatarData } from '@radar/shared';
 import { useState, type FormEvent } from 'react';
 import { Campo, Cartao, Estado } from '../componentes/ui';
@@ -40,7 +41,6 @@ export function Alertas({ tickerInicial = '' }: { tickerInicial?: string }) {
 
   return (
     <div className="pagina">
-      <h1>{t('🔔 Alertas de preço')}</h1>
       <p className="secundario">{t('Você recebe a notificação no desktop e no celular, porque estão na mesma conta.')}</p>
       <Cartao titulo={t('Novo alerta')}>
         <form className="linha-form" onSubmit={criar}>
@@ -107,7 +107,7 @@ export function Alertas({ tickerInicial = '' }: { tickerInicial?: string }) {
                         await lista.recarregar(true);
                       }}
                     >
-                      ✕
+                      <Trash2 size={17} />
                     </button>
                   </td>
                 </tr>

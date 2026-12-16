@@ -1,3 +1,4 @@
+import { TriangleAlert } from 'lucide-react';
 import { formatarPercentual } from '@radar/shared';
 import type { ReactNode } from 'react';
 import { useT } from '../i18n';
@@ -20,7 +21,12 @@ export function Estado({
 }) {
   const t = useT();
   if (carregando) return <div className="estado">{t('Carregando…')}</div>;
-  if (erro) return <div className="estado erro">⚠️ {erro}</div>;
+  if (erro)
+    return (
+      <div className="estado erro com-icone" style={{ justifyContent: 'center', width: '100%' }}>
+        <TriangleAlert size={18} /> {erro}
+      </div>
+    );
   if (vazio) return <div className="estado">{vazio}</div>;
   return <>{children}</>;
 }

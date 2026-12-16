@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { formatarData } from '@radar/shared';
 import { useState } from 'react';
 import { BuscaAtivo } from '../componentes/BuscaAtivo';
@@ -19,10 +20,10 @@ export function Noticias() {
     <div className="pagina">
       <div className="topo">
         <h1>
-          {t('📰 Notícias e tendências')}{' '}
+          {t('Notícias e tendências')}{' '}
           {ticker && (
             <span className="etiqueta" onClick={() => setTicker(undefined)}>
-              {ticker} ✕
+              {ticker} <X size={12} />
             </span>
           )}
         </h1>
@@ -45,7 +46,7 @@ export function Noticias() {
               {t('Classificação automática por palavras-chave; serve como termômetro, não como verdade.')}
             </p>
           </Cartao>
-          <Cartao titulo={t('🔥 Em alta nas manchetes')}>
+          <Cartao titulo={t('Em alta nas manchetes')}>
             <div className="nuvem">
               {r.dados?.tendencias.map((t) => (
                 <span key={t.termo} className="etiqueta" style={{ fontSize: `${0.8 + Math.min(t.vezes, 8) * 0.08}rem` }}>

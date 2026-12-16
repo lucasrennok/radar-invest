@@ -1,3 +1,4 @@
+import { TriangleAlert } from 'lucide-react';
 import { formatarPercentual, formatarReais, type LinhaCarteira, type Posicao, formatarNumero } from '@radar/shared';
 import { useState, type FormEvent } from 'react';
 import { usePedirTexto } from '../componentes/Dialogo';
@@ -86,7 +87,6 @@ export function Carteira() {
   const r = dados.dados?.resumo;
   return (
     <div className="pagina">
-      <h1>{t('💼 Carteira')}</h1>
       <p className="secundario">
         {t('Registre o que você já tem para acompanhar resultado, alocação e renda. O app não compra nem vende nada.')}
       </p>
@@ -160,8 +160,8 @@ export function Carteira() {
             ))}
           </div>
           {r.maiorConcentracao && r.maiorConcentracao.peso > 30 && r.linhas.length > 1 && (
-            <p className="atencao">
-              !{' '}
+            <p className="atencao com-icone">
+              <TriangleAlert size={17} />
               {t('{ticker} é {peso}% da carteira. Concentração alta aumenta o risco.', {
                 ticker: r.maiorConcentracao.ticker,
                 peso: r.maiorConcentracao.peso.toFixed(0),

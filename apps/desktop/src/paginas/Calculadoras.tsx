@@ -70,7 +70,6 @@ export function Calculadoras() {
 
   return (
     <div className="pagina">
-      <h1>{t('🧮 Calculadoras')}</h1>
       <p className="secundario">
         {t('Usando CDI')} {formatarPercentual(cdi).replace('+', '')} {t('· IPCA')} {formatarPercentual(ipca).replace('+', '')}{' '}
         {t('· Selic')} {formatarPercentual(selic).replace('+', '')} {ind.dados ? t('(Banco Central)') : t('(valores de referência)')}

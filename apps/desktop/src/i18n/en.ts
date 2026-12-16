@@ -1,17 +1,38 @@
 // Tradução para inglês. Chave = texto em português usado no código. Texto sem tradução aparece em português.
 export const en: Record<string, string> = {
+  // Layout v2
+  'Análise do ativo': 'Asset analysis',
+  'Menu principal': 'Main menu',
+  Sair: 'Sign out',
+  Administrador: 'Administrator',
+  Investidor: 'Investor',
+  'Variação do dia': "Today's change",
+  'Resumo de hoje': "Today's summary",
+  'Ver carteira': 'View portfolio',
+  'Sua carteira e seus alertas': 'Your portfolio and alerts',
+  '{pct} hoje': '{pct} today',
+  '{pct} sobre o investido': '{pct} on invested',
+  '{n} disparados hoje': '{n} triggered today',
+  Indicadores: 'Indicators',
+  'Banco Central': 'Central Bank',
+  'Ibovespa · 6 meses': 'Ibovespa · 6 months',
+  'Registre suas compras para ver a divisão da carteira.': 'Record your purchases to see how your portfolio is split.',
+  'Destaques do dia': "Today's movers",
+  'Pregão aberto · fecha às 18h': 'Market open · closes at 6 pm',
+  'Pregão fechado · abre às 10h em dia útil': 'Market closed · opens at 10 am on weekdays',
+
   // Menu e navegação
-  '🏠 Painel': '🏠 Dashboard',
-  '💼 Carteira': '💼 Portfolio',
-  '⭐ Favoritos': '⭐ Watchlist',
-  '🔔 Alertas': '🔔 Alerts',
-  '🧮 Calculadoras': '🧮 Calculators',
-  '📰 Notícias': '📰 News',
-  '✉️ Notificações': '✉️ Notifications',
-  '⚙️ Configurações': '⚙️ Settings',
-  '🛡️ Administração': '🛡️ Admin',
-  '📡 Radar Invest': '📡 Radar Invest',
-  '← Voltar': '← Back',
+  Painel: 'Dashboard',
+  Carteira: 'Portfolio',
+  Favoritos: 'Watchlist',
+  Alertas: 'Alerts',
+  Calculadoras: 'Calculators',
+  Notícias: 'News',
+  Notificações: 'Notifications',
+  Configurações: 'Settings',
+  Administração: 'Admin',
+  'Radar Invest': 'Radar Invest',
+  Voltar: 'Back',
 
   // Comum
   'Carregando…': 'Loading…',
@@ -60,17 +81,16 @@ export const en: Record<string, string> = {
   'Criar conta': 'Create account',
   'Criar uma conta': 'Create an account',
   'Já tenho conta': 'I already have an account',
-  '⚙️ Servidor': '⚙️ Server',
 
   // Painel
   'Olá,': 'Hi,',
   'Buscar ativo': 'Search asset',
   'Buscar ativo (ex.: PETR4, HGLG11)': 'Search asset (e.g. PETR4, HGLG11)',
-  '⭐ Meus favoritos': '⭐ My watchlist',
+  'Meus favoritos': 'My watchlist',
   Gerenciar: 'Manage',
   'Busque um ativo e toque na estrela para acompanhar aqui.': 'Search for an asset and tap the star to follow it here.',
-  '📈 Maiores altas': '📈 Top gainers',
-  '📉 Maiores baixas': '📉 Top losers',
+  'Maiores altas': 'Top gainers',
+  'Maiores baixas': 'Top losers',
   'Sem dados agora.': 'No data right now.',
 
   'Selic (meta, % a.a.)': 'Selic (target, % p.a.)',
@@ -80,9 +100,9 @@ export const en: Record<string, string> = {
   Ibovespa: 'Ibovespa',
 
   // Ativo
-  '★ Favorito': '★ In watchlist',
-  '☆ Favoritar': '☆ Add to watchlist',
-  '🔔 Criar alerta': '🔔 Create alert',
+  Favorito: 'In watchlist',
+  Favoritar: 'Add to watchlist',
+  'Criar alerta': 'Create alert',
   Histórico: 'History',
   '1M': '1M',
   '3M': '3M',
@@ -93,7 +113,7 @@ export const en: Record<string, string> = {
   'Sem histórico.': 'No history.',
   '— MM20': '— MA20',
   '- - MM50': '- - MA50',
-  '📊 Técnico (1 ano)': '📊 Technical (1 year)',
+  'Técnico (1 ano)': 'Technical (1 year)',
   Tendência: 'Trend',
   'Retorno no período': 'Return over period',
   'Volatilidade anual': 'Annual volatility',
@@ -103,7 +123,7 @@ export const en: Record<string, string> = {
   '(sobrevendido)': '(oversold)',
   'Médias 20 / 50 / 200': 'Moving averages 20 / 50 / 200',
   'Sharpe (vs CDI)': 'Sharpe (vs CDI)',
-  '🏦 Fundamentos': '🏦 Fundamentals',
+  Fundamentos: 'Fundamentals',
   'P/L': 'P/E',
   'P/VP': 'P/B',
   'Dividend yield (12m)': 'Dividend yield (12m)',
@@ -124,7 +144,7 @@ export const en: Record<string, string> = {
   'Fica cifrada no servidor. Deixe vazio para apagar.': 'Stored encrypted on the server. Leave empty to delete.',
 
   // Alertas
-  '🔔 Alertas de preço': '🔔 Price alerts',
+  'Alertas de preço': 'Price alerts',
   'Você recebe a notificação no desktop e no celular, porque estão na mesma conta.':
     'You get the notification on desktop and on your phone, since they share the same account.',
   'Novo alerta': 'New alert',
@@ -171,7 +191,6 @@ export const en: Record<string, string> = {
   'Registrar venda': 'Record sale',
   'Dividend yield de {ticker}': 'Dividend yield of {ticker}',
   'Dividend yield': 'Dividend yield',
-  'Criar alerta': 'Create alert',
   'Rendimento anual esperado em %, para estimar a renda mensal. Vazio para tirar.':
     'Expected annual yield in %, used to estimate monthly income. Leave empty to remove.',
 
@@ -261,29 +280,28 @@ export const en: Record<string, string> = {
   '{n}m': '{n}m',
 
   // Notícias
-  '📰 Notícias e tendências': '📰 News & trends',
+  'Notícias e tendências': 'News & trends',
   'Filtrar por ativo…': 'Filter by asset…',
   'Termômetro das manchetes': 'Headline sentiment',
   '{pos} positivas · {neu} neutras · {neg} negativas.': '{pos} positive · {neu} neutral · {neg} negative.',
   'Classificação automática por palavras-chave; serve como termômetro, não como verdade.':
     'Automatic keyword-based classification; a rough gauge, not the truth.',
-  '🔥 Em alta nas manchetes': '🔥 Trending in headlines',
+  'Em alta nas manchetes': 'Trending in headlines',
   Últimas: 'Latest',
   'Nenhuma notícia.': 'No news.',
 
   // Notificações
-  '🔔 Notificações': '🔔 Notifications',
   'Marcar todas como lidas': 'Mark all as read',
   'Nenhuma notificação. Crie alertas para ser avisado de quedas e altas.':
     'No notifications. Create alerts to be told about drops and rises.',
 
   // Configurações
-  '🎨 Aparência e idioma': '🎨 Appearance & language',
+  'Aparência e idioma': 'Appearance & language',
   Idioma: 'Language',
   Modo: 'Mode',
-  '🌙 Escuro': '🌙 Dark',
-  '☀️ Claro': '☀️ Light',
-  '💻 Sistema': '💻 System',
+  Escuro: 'Dark',
+  Claro: 'Light',
+  Sistema: 'System',
   Template: 'Theme',
   Radar: 'Radar',
   Terminal: 'Terminal',
@@ -298,7 +316,6 @@ export const en: Record<string, string> = {
   Conta: 'Account',
   'Conta criada em': 'Account created on',
   'Sair deste computador': 'Sign out of this computer',
-  Notificações: 'Notifications',
   'Receber no computador': 'Receive on this computer',
   'Receber no celular (push)': 'Receive on phone (push)',
   'Resumo dos favoritos no fim do pregão (dias úteis, 18h15)': 'Watchlist summary after market close (weekdays, 6:15 pm)',
@@ -315,7 +332,7 @@ export const en: Record<string, string> = {
   'Servidor alterado.': 'Server changed.',
   Versão: 'Version',
   '· dados em': '· data in',
-  '🔒 Segurança': '🔒 Security',
+  Segurança: 'Security',
   'Senha atual': 'Current password',
   'Nova senha': 'New password',
   'Mínimo de 10 caracteres, com letras e números. Os outros aparelhos serão desconectados.':
@@ -326,7 +343,7 @@ export const en: Record<string, string> = {
   Aparelho: 'Device',
   'Sair de todos os aparelhos': 'Sign out of all devices',
   'Todos os aparelhos foram desconectados.': 'All devices were signed out.',
-  '🧹 Dados deste computador': '🧹 Data on this computer',
+  'Dados deste computador': 'Data on this computer',
   'O cache guarda cotações e telas já abertas. "Restaurar o app" volta ao padrão de fábrica: sai da conta, apaga a sessão salva, as configurações locais e o cache, e reinicia. Seus dados no servidor continuam lá.':
     'The cache keeps quotes and screens you already opened. "Reset the app" restores factory settings: signs out, deletes the saved session, local settings and cache, and restarts. Your data on the server stays.',
   'Limpar cache': 'Clear cache',
@@ -334,7 +351,7 @@ export const en: Record<string, string> = {
   'Restaurar o app (padrão de fábrica)': 'Reset the app (factory settings)',
   'Restaurar o app ao padrão? Sai da conta e apaga sessão, configurações e cache deste computador. O app vai reiniciar.':
     'Reset the app? This signs out and deletes the session, settings and cache on this computer. The app will restart.',
-  '📦 Meus dados (LGPD)': '📦 My data (LGPD)',
+  'Meus dados (LGPD)': 'My data (LGPD)',
   'Exportar meus dados (JSON)': 'Export my data (JSON)',
   'Arquivo exportado.': 'File exported.',
   'Apagar meus dados (manter conta)': 'Delete my data (keep account)',
@@ -353,7 +370,6 @@ export const en: Record<string, string> = {
   // Administração
   'Limpar cache de mercado da API': "Clear the API's market cache",
   Usuários: 'Users',
-  Favoritos: 'Watchlist items',
   'Alertas ativos': 'Active alerts',
   'Eventos (24h)': 'Events (24h)',
   'Conectados agora': 'Connected now',

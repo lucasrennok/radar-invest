@@ -19,7 +19,6 @@ export function Notificacoes({ aoLer }: { aoLer: () => void }) {
   return (
     <div className="pagina">
       <div className="topo">
-        <h1>{t('🔔 Notificações')}</h1>
         <button onClick={marcarTodas}>{t('Marcar todas como lidas')}</button>
       </div>
       <Cartao>

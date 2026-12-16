@@ -1,3 +1,4 @@
+import { ArrowLeft, BellPlus, CircleCheck, Star, TriangleAlert } from 'lucide-react';
 import {
   formatarCompacto,
   formatarNumero,
@@ -71,7 +72,7 @@ export function Ativo({ ticker }: { ticker: string }) {
   return (
     <div className="pagina">
       <button className="link voltar" onClick={() => history.back()}>
-        {t('← Voltar')}
+        <ArrowLeft size={16} /> {t('Voltar')}
       </button>
       <Estado carregando={analise.carregando} erro={analise.erro}>
         {a && (
@@ -86,9 +87,12 @@ export function Ativo({ ticker }: { ticker: string }) {
                 </div>
               </div>
               <div className="acoes">
-                <button onClick={alternarFavorito}>{favorito ? t('★ Favorito') : t('☆ Favoritar')}</button>
-                <button className="primario" onClick={() => ir(`/alertas?ticker=${ticker}`)}>
-                  {t('🔔 Criar alerta')}
+                <button className="com-icone" onClick={alternarFavorito}>
+                  <Star size={16} fill={favorito ? 'var(--atencao)' : 'none'} color={favorito ? 'var(--atencao)' : 'currentColor'} />
+                  {favorito ? t('Favorito') : t('Favoritar')}
+                </button>
+                <button className="primario com-icone" onClick={() => ir(`/alertas?ticker=${ticker}`)}>
+                  <BellPlus size={16} /> {t('Criar alerta')}
                 </button>
               </div>
             </div>
@@ -110,7 +114,7 @@ export function Ativo({ ticker }: { ticker: string }) {
             </Cartao>
 
             <div className="grade-2">
-              <Cartao titulo={t('📊 Técnico (1 ano)')}>
+              <Cartao titulo={t('Técnico (1 ano)')}>
                 {tec && (
                   <dl className="metricas">
                     <dt>{t('Tendência')}</dt>
@@ -135,7 +139,7 @@ export function Ativo({ ticker }: { ticker: string }) {
                   </dl>
                 )}
               </Cartao>
-              <Cartao titulo={t('🏦 Fundamentos')}>
+              <Cartao titulo={t('Fundamentos')}>
                 {ind && (
                   <>
                     <dl className="metricas">
@@ -155,13 +159,13 @@ export function Ativo({ ticker }: { ticker: string }) {
                       <dd>{formatarCompacto(a.cotacao.volume)}</dd>
                     </dl>
                     {ind.pontosPositivos.map((p) => (
-                      <p key={p} className="alta">
-                        ✓ {p}
+                      <p key={p} className="alta com-icone">
+                        <CircleCheck size={16} /> {p}
                       </p>
                     ))}
                     {ind.pontosDeAtencao.map((p) => (
-                      <p key={p} className="atencao">
-                        ! {p}
+                      <p key={p} className="atencao com-icone">
+                        <TriangleAlert size={16} /> {p}
                       </p>
                     ))}
                   </>
@@ -169,7 +173,7 @@ export function Ativo({ ticker }: { ticker: string }) {
               </Cartao>
             </div>
 
-            <Cartao titulo={t('📰 Notícias')}>
+            <Cartao titulo={t('Notícias')}>
               <Estado
                 carregando={noticias.carregando}
                 erro={noticias.erro}

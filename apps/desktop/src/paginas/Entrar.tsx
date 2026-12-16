@@ -1,3 +1,4 @@
+import { Languages, Radar, Server } from 'lucide-react';
 import { ApiError } from '@radar/shared';
 import { useState, type FormEvent } from 'react';
 import { Campo } from '../componentes/ui';
@@ -40,7 +41,12 @@ export function Entrar() {
   return (
     <div className="tela-login">
       <form className="cartao login" onSubmit={enviar}>
-        <h1>{t('📡 Radar Invest')}</h1>
+        <div className="marca-login">
+          <span className="logo">
+            <Radar size={20} strokeWidth={2.2} />
+          </span>
+          <h1>Radar Invest</h1>
+        </div>
         <p className="subtitulo">{t('Métricas, alertas e notícias dos seus investimentos.')}</p>
         {modo === 'cadastrar' && (
           <Campo rotulo={t('Nome')}>
@@ -73,10 +79,10 @@ export function Entrar() {
             {modo === 'entrar' ? t('Criar uma conta') : t('Já tenho conta')}
           </button>
           <button type="button" className="link" onClick={() => setMostrarServidor((v) => !v)}>
-            {t('⚙️ Servidor')}
+            <Server size={15} /> {t('Servidor')}
           </button>
           <button type="button" className="link" onClick={() => void salvarConfig({ idioma: config.idioma === 'en' ? 'pt' : 'en' })}>
-            🌐 {config.idioma === 'en' ? 'Português' : 'English'}
+            <Languages size={15} /> {config.idioma === 'en' ? 'Português' : 'English'}
           </button>
         </div>
       </form>
