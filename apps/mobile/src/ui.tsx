@@ -1,7 +1,7 @@
 import { formatarPercentual } from '@radar/shared';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { cores, corVariacao, e } from './tema';
+import { useTema } from './tema';
 
 export function Botao({
   titulo,
@@ -14,6 +14,7 @@ export function Botao({
   tipo?: 'primario' | 'perigo';
   desativado?: boolean;
 }) {
+  const { cores, e } = useTema();
   return (
     <Pressable
       accessibilityRole="button"
@@ -26,12 +27,15 @@ export function Botao({
         (pressed || desativado) && { opacity: 0.6 },
       ]}
     >
-      <Text style={[e.textoBotao, tipo === 'perigo' && { color: cores.baixa }, tipo === 'primario' && { color: '#fff' }]}>{titulo}</Text>
+      <Text style={[e.textoBotao, tipo === 'perigo' && { color: cores.baixa }, tipo === 'primario' && { color: cores.sobreDestaque }]}>
+        {titulo}
+      </Text>
     </Pressable>
   );
 }
 
 export function Entrada({ rotulo, ...props }: TextInputProps & { rotulo: string }) {
+  const { cores, e } = useTema();
   return (
     <View style={{ gap: 4 }}>
       <Text style={e.secundario}>{rotulo}</Text>
@@ -41,6 +45,7 @@ export function Entrada({ rotulo, ...props }: TextInputProps & { rotulo: string 
 }
 
 export function Cartao({ titulo, children }: { titulo?: string; children: ReactNode }) {
+  const { e } = useTema();
   return (
     <View style={e.cartao}>
       {titulo && <Text style={e.subtitulo}>{titulo}</Text>}
@@ -50,6 +55,7 @@ export function Cartao({ titulo, children }: { titulo?: string; children: ReactN
 }
 
 export function Variacao({ valor }: { valor: number | null | undefined }) {
+  const { corVariacao } = useTema();
   return <Text style={{ color: corVariacao(valor), fontWeight: '600' }}>{formatarPercentual(valor, 2, true)}</Text>;
 }
 
@@ -64,6 +70,7 @@ export function Estado({
   vazio?: string | false;
   children?: ReactNode;
 }) {
+  const { cores, e } = useTema();
   if (carregando) return <ActivityIndicator color={cores.destaque} style={{ padding: 16 }} />;
   if (erro) return <Text style={[e.erro, { padding: 8 }]}>⚠️ {erro}</Text>;
   if (vazio) return <Text style={[e.secundario, { padding: 8 }]}>{vazio}</Text>;
@@ -72,6 +79,7 @@ export function Estado({
 
 /** Gráfico simples de linha feito com barras finas (sem biblioteca nativa extra). */
 export function MiniGrafico({ precos, altura = 120 }: { precos: number[]; altura?: number }) {
+  const { cores } = useTema();
   if (precos.length < 2) return null;
   const amostra = precos.filter((_, i) => i % Math.ceil(precos.length / 90) === 0);
   const min = Math.min(...amostra);

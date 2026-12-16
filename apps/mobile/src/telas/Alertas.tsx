@@ -1,8 +1,9 @@
 import { formatarPercentual, formatarReais, type CondicaoAlerta } from '@radar/shared';
 import { Pressable, RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
 import { useDados, useEstado } from '../estado';
-import { cores, e } from '../tema';
+import { useTema } from '../tema';
 import { Cartao, Estado } from '../ui';
+import { useT } from '../i18n';
 
 const nome: Record<CondicaoAlerta, string> = {
   preco_acima: 'acima de',
@@ -12,6 +13,8 @@ const nome: Record<CondicaoAlerta, string> = {
 };
 
 export function Alertas() {
+  const t = useT();
+  const { cores, e } = useTema();
   const { api } = useEstado();
   const lista = useDados(() => api.alertas(), [api]);
   return (
@@ -20,16 +23,16 @@ export function Alertas() {
       contentContainerStyle={e.conteudo}
       refreshControl={<RefreshControl refreshing={false} onRefresh={lista.recarregar} />}
     >
-      <Text style={e.titulo}>🔔 Alertas</Text>
-      <Text style={e.secundario}>Crie alertas na tela do ativo. Eles chegam aqui e no computador, porque é a mesma conta.</Text>
+      <Text style={e.titulo}>{t('🔔 Alertas')}</Text>
+      <Text style={e.secundario}>{t('Crie alertas na tela do ativo. Eles chegam aqui e no computador, porque é a mesma conta.')}</Text>
       <Cartao>
-        <Estado carregando={lista.carregando} erro={lista.erro} vazio={lista.dados?.length === 0 && 'Nenhum alerta ainda.'}>
+        <Estado carregando={lista.carregando} erro={lista.erro} vazio={lista.dados?.length === 0 && t('Nenhum alerta ainda.')}>
           {lista.dados?.map((a) => (
             <View key={a.id} style={[e.linha, e.item, !a.ativo && { opacity: 0.5 }]}>
               <View style={{ flex: 1 }}>
                 <Text style={[e.texto, { fontWeight: '700' }]}>{a.ticker}</Text>
                 <Text style={e.secundario}>
-                  {nome[a.condicao]}{' '}
+                  {t(nome[a.condicao])}{' '}
                   {a.condicao.startsWith('preco')
                     ? formatarReais(a.valor)
                     : formatarPercentual(Math.abs(a.valor), 1, true).replace('+', '')}

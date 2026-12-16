@@ -2,8 +2,9 @@ import { formatarPercentual, formatarReais, jurosCompostos, simularRendaFixa, ty
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useDados, useEstado } from '../estado';
-import { cores, e } from '../tema';
+import { useTema } from '../tema';
 import { Cartao, Entrada } from '../ui';
+import { useT } from '../i18n';
 
 const num = (t: string) => Number(t.replace(/\./g, '').replace(',', '.'));
 const TIPOS: [TipoRendaFixa, string][] = [
@@ -14,6 +15,8 @@ const TIPOS: [TipoRendaFixa, string][] = [
 ];
 
 export function Calculadora() {
+  const t = useT();
+  const { cores, e } = useTema();
   const { api } = useEstado();
   const ind = useDados(() => api.indicadores(), [api]);
   const taxa = (c: string, p: number) => (ind.dados?.find((i) => i.codigo === c)?.valor ?? p) / 100;
@@ -53,20 +56,20 @@ export function Calculadora() {
 
   return (
     <ScrollView style={e.tela} contentContainerStyle={e.conteudo} keyboardShouldPersistTaps="handled">
-      <Text style={e.titulo}>🧮 Renda fixa</Text>
+      <Text style={e.titulo}>{t('🧮 Renda fixa')}</Text>
       <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-        {TIPOS.map(([t, n]) => (
-          <Pressable key={t} onPress={() => setTipo(t)} style={[e.botao, { paddingVertical: 7 }, tipo === t && e.botaoPrimario]}>
-            <Text style={[e.textoBotao, tipo === t && { color: '#fff' }]}>{n}</Text>
+        {TIPOS.map(([id, n]) => (
+          <Pressable key={id} onPress={() => setTipo(id)} style={[e.botao, { paddingVertical: 7 }, tipo === id && e.botaoPrimario]}>
+            <Text style={[e.textoBotao, tipo === id && { color: cores.sobreDestaque }]}>{t(n)}</Text>
           </Pressable>
         ))}
       </View>
-      <Entrada rotulo="Valor inicial (R$)" value={inicial} onChangeText={setInicial} keyboardType="decimal-pad" />
-      <Entrada rotulo="Aporte mensal (R$)" value={aporte} onChangeText={setAporte} keyboardType="decimal-pad" />
-      <Entrada rotulo="Prazo (meses)" value={meses} onChangeText={setMeses} keyboardType="number-pad" />
+      <Entrada rotulo={t('Valor inicial (R$)')} value={inicial} onChangeText={setInicial} keyboardType="decimal-pad" />
+      <Entrada rotulo={t('Aporte mensal (R$)')} value={aporte} onChangeText={setAporte} keyboardType="decimal-pad" />
+      <Entrada rotulo={t('Prazo (meses)')} value={meses} onChangeText={setMeses} keyboardType="number-pad" />
       {tipo !== 'poupanca' && (
         <Entrada
-          rotulo={{ pos_cdi: '% do CDI', pre: 'Taxa ao ano (%)', ipca: 'IPCA + (% a.a.)', poupanca: '' }[tipo]}
+          rotulo={t({ pos_cdi: '% do CDI', pre: 'Taxa ao ano (%)', ipca: 'IPCA + (% a.a.)', poupanca: '' }[tipo])}
           value={taxaTxt}
           onChangeText={setTaxa}
           keyboardType="decimal-pad"
@@ -74,32 +77,34 @@ export function Calculadora() {
       )}
       {tipo !== 'poupanca' && (
         <View style={e.linha}>
-          <Text style={e.texto}>Isento de IR (LCI/LCA)</Text>
+          <Text style={e.texto}>{t('Isento de IR (LCI/LCA)')}</Text>
           <Switch value={isento} onValueChange={setIsento} trackColor={{ true: cores.destaque, false: cores.fundo3 }} />
         </View>
       )}
-      <Cartao titulo="Resultado">
+      <Cartao titulo={t('Resultado')}>
         {r ? (
           <>
             {[
-              ['Investido', formatarReais(r.totalInvestido)],
-              ['Bruto', formatarReais(r.valorBruto)],
-              ['IR + IOF', `− ${formatarReais(r.impostoRenda + r.iof)}`],
-              ['Líquido', formatarReais(r.valorLiquido)],
-              ['Rendimento', `${formatarReais(r.rendimentoLiquido)} (${formatarPercentual(r.rentabilidadeLiquida)})`],
-              ['Parado na conta', formatarReais(semRendimento?.valorFinal)],
-            ].map(([k, v]) => (
+              [t('Investido'), formatarReais(r.totalInvestido)],
+              [t('Bruto'), formatarReais(r.valorBruto)],
+              [t('IR + IOF'), `− ${formatarReais(r.impostoRenda + r.iof)}`],
+              [t('Líquido'), formatarReais(r.valorLiquido)],
+              [t('Rendimento'), `${formatarReais(r.rendimentoLiquido)} (${formatarPercentual(r.rentabilidadeLiquida)})`],
+              [t('Parado na conta'), formatarReais(semRendimento?.valorFinal)],
+            ].map(([k, v], i) => (
               <View key={k} style={e.linha}>
                 <Text style={e.secundario}>{k}</Text>
-                <Text style={[e.texto, k === 'Líquido' && { color: cores.destaque, fontWeight: '700' }]}>{v}</Text>
+                <Text style={[e.texto, i === 3 && { color: cores.destaque, fontWeight: '700' }]}>{v}</Text>
               </View>
             ))}
           </>
         ) : (
-          <Text style={e.erro}>Confira os valores.</Text>
+          <Text style={e.erro}>{t('Confira os valores.')}</Text>
         )}
       </Cartao>
-      <Text style={e.secundario}>A calculadora completa (comparar títulos, ações e FIIs, preço teto) está no app do computador.</Text>
+      <Text style={e.secundario}>
+        {t('A calculadora completa (comparar títulos, ações e FIIs, preço teto) está no app do computador.')}
+      </Text>
     </ScrollView>
   );
 }

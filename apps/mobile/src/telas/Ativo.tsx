@@ -2,8 +2,9 @@ import { formatarNumero, formatarPercentual, formatarReais } from '@radar/shared
 import { useState } from 'react';
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useDados, useEstado } from '../estado';
-import { cores, e } from '../tema';
+import { useTema } from '../tema';
 import { Botao, Cartao, Entrada, Estado, MiniGrafico, Variacao } from '../ui';
+import { useT } from '../i18n';
 
 type Tec = { tendencia: string; retornoPeriodo: number; volatilidadeAnual: number; drawdownMaximo: number; rsi14: number | null };
 type Ind = {
@@ -16,6 +17,7 @@ type Ind = {
 };
 
 function Par({ r, v, cor }: { r: string; v: string; cor?: string }) {
+  const { e } = useTema();
   return (
     <View style={e.linha}>
       <Text style={e.secundario}>{r}</Text>
@@ -25,6 +27,8 @@ function Par({ r, v, cor }: { r: string; v: string; cor?: string }) {
 }
 
 export function Ativo({ ticker, voltar }: { ticker: string; voltar: () => void }) {
+  const t = useT();
+  const { cores, e } = useTema();
   const { api } = useEstado();
   const analise = useDados(() => api.analise(ticker), [api, ticker]);
   const historico = useDados(() => api.historico(ticker, '6mo'), [api, ticker]);
@@ -41,7 +45,11 @@ export function Ativo({ ticker, voltar }: { ticker: string; voltar: () => void }
     const valor = Number(valorAlerta.replace(/\./g, '').replace(',', '.'));
     try {
       await api.criarAlerta({ ticker, condicao, valor });
-      setMsg(`Alerta criado: ${condicao === 'preco_abaixo' ? 'abaixo' : 'acima'} de ${formatarReais(valor)}.`);
+      setMsg(
+        t(condicao === 'preco_abaixo' ? 'Alerta criado: abaixo de {valor}.' : 'Alerta criado: acima de {valor}.', {
+          valor: formatarReais(valor),
+        }),
+      );
       setValorAlerta('');
     } catch (err) {
       setMsg((err as Error).message);
@@ -55,7 +63,7 @@ export function Ativo({ ticker, voltar }: { ticker: string; voltar: () => void }
       refreshControl={<RefreshControl refreshing={false} onRefresh={analise.recarregar} />}
     >
       <Pressable onPress={voltar} hitSlop={12}>
-        <Text style={{ color: cores.destaque }}>← Voltar</Text>
+        <Text style={{ color: cores.destaque }}>{t('← Voltar')}</Text>
       </Pressable>
       <Estado carregando={analise.carregando} erro={analise.erro}>
         {a && (
@@ -80,14 +88,14 @@ export function Ativo({ ticker, voltar }: { ticker: string; voltar: () => void }
               <Text style={[e.titulo, { fontSize: 28 }]}>{formatarReais(a.cotacao.preco)}</Text>
               <Variacao valor={a.cotacao.variacaoDia} />
             </View>
-            <Cartao titulo="Últimos 6 meses">
+            <Cartao titulo={t('Últimos 6 meses')}>
               <MiniGrafico precos={(historico.dados ?? []).map((p) => p.fechamento)} />
             </Cartao>
             {tec && (
-              <Cartao titulo="📊 Técnico (1 ano)">
+              <Cartao titulo={t('📊 Técnico (1 ano)')}>
                 <Par
                   r="Tendência"
-                  v={tec.tendencia}
+                  v={t(tec.tendencia)}
                   cor={tec.tendencia === 'alta' ? cores.alta : tec.tendencia === 'baixa' ? cores.baixa : undefined}
                 />
                 <Par r="Retorno no período" v={formatarPercentual(tec.retornoPeriodo)} />
@@ -114,9 +122,9 @@ export function Ativo({ ticker, voltar }: { ticker: string; voltar: () => void }
                 ))}
               </Cartao>
             )}
-            <Cartao titulo="🔔 Avisar quando o preço…">
+            <Cartao titulo={t('🔔 Avisar quando o preço…')}>
               <Entrada
-                rotulo="Preço (R$)"
+                rotulo={t('Preço (R$)')}
                 value={valorAlerta}
                 onChangeText={setValorAlerta}
                 keyboardType="decimal-pad"
@@ -124,16 +132,16 @@ export function Ativo({ ticker, voltar }: { ticker: string; voltar: () => void }
               />
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <View style={{ flex: 1 }}>
-                  <Botao titulo="Cair abaixo" onPress={() => criarAlerta('preco_abaixo')} />
+                  <Botao titulo={t('Cair abaixo')} onPress={() => criarAlerta('preco_abaixo')} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Botao titulo="Subir acima" onPress={() => criarAlerta('preco_acima')} />
+                  <Botao titulo={t('Subir acima')} onPress={() => criarAlerta('preco_acima')} />
                 </View>
               </View>
               {msg && <Text style={e.secundario}>{msg}</Text>}
             </Cartao>
-            <Cartao titulo="📰 Notícias">
-              <Estado carregando={noticias.carregando} vazio={noticias.dados?.noticias.length === 0 && 'Nenhuma notícia recente.'}>
+            <Cartao titulo={t('📰 Notícias')}>
+              <Estado carregando={noticias.carregando} vazio={noticias.dados?.noticias.length === 0 && t('Nenhuma notícia recente.')}>
                 {noticias.dados?.noticias.slice(0, 8).map((n) => (
                   <Pressable key={n.link} style={e.item} onPress={() => void Linking.openURL(n.link)}>
                     <Text style={e.texto}>

@@ -3,8 +3,10 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, BackHandler, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { ProvedorAparencia } from './src/aparencia';
+import { useT } from './src/i18n';
 import { ProvedorEstado, useEstado } from './src/estado';
-import { cores, e } from './src/tema';
+import { useTema } from './src/tema';
 import { Ajustes } from './src/telas/Ajustes';
 import { Alertas } from './src/telas/Alertas';
 import { Ativo } from './src/telas/Ativo';
@@ -23,6 +25,8 @@ const ABAS: [Aba, string, string][] = [
 ];
 
 function Conteudo() {
+  const t = useT();
+  const { cores, e } = useTema();
   const { usuario, carregando } = useEstado();
   const [aba, setAba] = useState<Aba>('inicio');
   const [ativo, setAtivo] = useState<string | null>(null);
@@ -81,7 +85,7 @@ function Conteudo() {
             style={{ flex: 1, alignItems: 'center', paddingVertical: 8 }}
           >
             <Text style={{ fontSize: 20 }}>{icone}</Text>
-            <Text style={[e.secundario, { fontSize: 11 }, aba === id && !ativo && { color: cores.destaque }]}>{nome}</Text>
+            <Text style={[e.secundario, { fontSize: 11 }, aba === id && !ativo && { color: cores.destaque }]}>{t(nome)}</Text>
           </Pressable>
         ))}
       </View>
@@ -89,15 +93,24 @@ function Conteudo() {
   );
 }
 
+function Moldura() {
+  const { cores, escuro } = useTema();
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: cores.fundo }}>
+      <StatusBar style={escuro ? 'light' : 'dark'} />
+      <ProvedorEstado>
+        <Conteudo />
+      </ProvedorEstado>
+    </SafeAreaView>
+  );
+}
+
 export default function App() {
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: cores.fundo }}>
-        <StatusBar style="light" />
-        <ProvedorEstado>
-          <Conteudo />
-        </ProvedorEstado>
-      </SafeAreaView>
+      <ProvedorAparencia>
+        <Moldura />
+      </ProvedorAparencia>
     </SafeAreaProvider>
   );
 }
