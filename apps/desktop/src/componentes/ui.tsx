@@ -1,5 +1,6 @@
 import { formatarPercentual } from '@radar/shared';
 import type { ReactNode } from 'react';
+import { useT } from '../i18n';
 
 export function Variacao({ valor }: { valor: number | null | undefined }) {
   if (valor == null) return <span className="neutro">—</span>;
@@ -17,7 +18,8 @@ export function Estado({
   vazio?: string | false;
   children?: ReactNode;
 }) {
-  if (carregando) return <div className="estado">Carregando…</div>;
+  const t = useT();
+  if (carregando) return <div className="estado">{t('Carregando…')}</div>;
   if (erro) return <div className="estado erro">⚠️ {erro}</div>;
   if (vazio) return <div className="estado">{vazio}</div>;
   return <>{children}</>;
@@ -58,5 +60,6 @@ export function Campo({ rotulo, dica, children }: { rotulo: string; dica?: strin
 }
 
 export function Aviso() {
-  return <p className="aviso">Ferramenta de análise e estudo. Não é recomendação de investimento.</p>;
+  const t = useT();
+  return <p className="aviso">{t('Ferramenta de análise e estudo. Não é recomendação de investimento.')}</p>;
 }

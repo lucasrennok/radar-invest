@@ -1,10 +1,16 @@
-import { formatarReais, type PontoHistorico } from '@radar/shared';
+import { formatarReais, type PontoHistorico, formatarData, localeAtual } from '@radar/shared';
 import { serieMediaMovel } from '@radar/shared';
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useT } from '../i18n';
 
-const data = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+/** Eixo do gráfico: valores inteiros, sem centavos (funciona em pt e en). */
+const reaisSemCentavos = (v: number) =>
+  new Intl.NumberFormat(localeAtual(), { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(v);
+
+const data = (iso: string) => new Date(iso).toLocaleDateString(localeAtual(), { day: '2-digit', month: 'short' });
 
 export function GraficoPreco({ pontos, medias = true }: { pontos: PontoHistorico[]; medias?: boolean }) {
+  const t = useT();
   const precos = pontos.map((p) => p.fechamento);
   const mm20 = serieMediaMovel(precos, 20);
   const mm50 = serieMediaMovel(precos, 50);
@@ -26,8 +32,8 @@ export function GraficoPreco({ pontos, medias = true }: { pontos: PontoHistorico
           <YAxis domain={['auto', 'auto']} width={64} stroke="var(--texto-2)" fontSize={12} tickFormatter={(v: number) => v.toFixed(2)} />
           <Tooltip
             contentStyle={{ background: 'var(--fundo-2)', border: '1px solid var(--linha)', borderRadius: 8 }}
-            labelFormatter={(l) => new Date(String(l)).toLocaleDateString('pt-BR')}
-            formatter={(v, nome) => [formatarReais(Number(v)), nome === 'preco' ? 'Preço' : String(nome).toUpperCase()]}
+            labelFormatter={(l) => formatarData(String(l))}
+            formatter={(v, nome) => [formatarReais(Number(v)), nome === 'preco' ? t('Preço') : String(nome).toUpperCase()]}
           />
           <Area type="monotone" dataKey="preco" stroke={cor} fill="url(#preenchimento)" strokeWidth={2} dot={false} />
           {medias && <Line type="monotone" dataKey="mm20" stroke="var(--destaque)" dot={false} strokeWidth={1} connectNulls />}
@@ -47,6 +53,7 @@ export function GraficoEvolucao({
   dados: Record<string, number>[];
   chaves: { chave: string; nome: string; cor: string }[];
 }) {
+  const t = useT();
   return (
     <div style={{ width: '100%', height: 260 }}>
       <ResponsiveContainer>
@@ -56,13 +63,13 @@ export function GraficoEvolucao({
             dataKey="mes"
             stroke="var(--texto-2)"
             fontSize={12}
-            tickFormatter={(m: number) => (m % 12 === 0 ? `${m / 12}a` : `${m}m`)}
+            tickFormatter={(m: number) => (m % 12 === 0 ? t('{n}a', { n: m / 12 }) : t('{n}m', { n: m }))}
           />
-          <YAxis width={80} stroke="var(--texto-2)" fontSize={12} tickFormatter={(v: number) => formatarReais(v).replace(',00', '')} />
+          <YAxis width={80} stroke="var(--texto-2)" fontSize={12} tickFormatter={(v: number) => reaisSemCentavos(v)} />
           <Tooltip
             contentStyle={{ background: 'var(--fundo-2)', border: '1px solid var(--linha)', borderRadius: 8 }}
             formatter={(v) => formatarReais(Number(v))}
-            labelFormatter={(m) => `Mês ${m}`}
+            labelFormatter={(m) => t('Mês {m}', { m: String(m) })}
           />
           {chaves.map((c) => (
             <Area

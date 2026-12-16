@@ -17,6 +17,7 @@ import { GraficoEvolucao } from '../componentes/Grafico';
 import { Aviso, Campo, Cartao } from '../componentes/ui';
 import { useApp } from '../lib/contexto';
 import { lerNumero, useCarregar } from '../lib/hooks';
+import { useT } from '../i18n';
 
 type Aba = 'fixa' | 'comparar' | 'juros' | 'variavel' | 'medio' | 'valuation';
 const ABAS: [Aba, string][] = [
@@ -58,6 +59,7 @@ function Resultado({ linhas }: { linhas: [string, string, string?][] }) {
 }
 
 export function Calculadoras() {
+  const t = useT();
   const { api } = useApp();
   const [aba, setAba] = useState<Aba>('fixa');
   const ind = useCarregar(() => api.indicadores(), [api]);
@@ -68,15 +70,15 @@ export function Calculadoras() {
 
   return (
     <div className="pagina">
-      <h1>🧮 Calculadoras</h1>
+      <h1>{t('🧮 Calculadoras')}</h1>
       <p className="secundario">
-        Usando CDI {formatarPercentual(cdi).replace('+', '')} · IPCA {formatarPercentual(ipca).replace('+', '')} · Selic{' '}
-        {formatarPercentual(selic).replace('+', '')} {ind.dados ? '(Banco Central)' : '(valores de referência)'}
+        {t('Usando CDI')} {formatarPercentual(cdi).replace('+', '')} {t('· IPCA')} {formatarPercentual(ipca).replace('+', '')}{' '}
+        {t('· Selic')} {formatarPercentual(selic).replace('+', '')} {ind.dados ? t('(Banco Central)') : t('(valores de referência)')}
       </p>
       <div className="abas">
         {ABAS.map(([id, nome]) => (
           <button key={id} className={aba === id ? 'ativo' : ''} onClick={() => setAba(id)}>
-            {nome}
+            {t(nome)}
           </button>
         ))}
       </div>
@@ -92,6 +94,7 @@ export function Calculadoras() {
 }
 
 function RendaFixa({ cdi, ipca, selic }: { cdi: number; ipca: number; selic: number }) {
+  const t = useT();
   const [tipo, setTipo] = useState<TipoRendaFixa>('pos_cdi');
   const [inicial, setInicial] = useState('10000');
   const [aporte, setAporte] = useState('500');
@@ -120,42 +123,42 @@ function RendaFixa({ cdi, ipca, selic }: { cdi: number; ipca: number; selic: num
   const rotuloTaxa = { pos_cdi: '% do CDI', pre: 'Taxa ao ano (%)', ipca: 'IPCA + (% a.a.)', poupanca: '' }[tipo];
   return (
     <div className="grade-2">
-      <Cartao titulo="Simulação">
-        <Campo rotulo="Tipo">
+      <Cartao titulo={t('Simulação')}>
+        <Campo rotulo={t('Tipo')}>
           <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoRendaFixa)}>
-            <option value="pos_cdi">Pós-fixado (CDB, LCI, LCA, Tesouro Selic)</option>
-            <option value="pre">Prefixado</option>
-            <option value="ipca">IPCA+ (Tesouro IPCA, CDB IPCA)</option>
-            <option value="poupanca">Poupança</option>
+            <option value="pos_cdi">{t('Pós-fixado (CDB, LCI, LCA, Tesouro Selic)')}</option>
+            <option value="pre">{t('Prefixado')}</option>
+            <option value="ipca">{t('IPCA+ (Tesouro IPCA, CDB IPCA)')}</option>
+            <option value="poupanca">{t('Poupança')}</option>
           </select>
         </Campo>
         <div className="grade-campos">
-          <Num rotulo="Valor inicial (R$)" valor={inicial} set={setInicial} />
-          <Num rotulo="Aporte mensal (R$)" valor={aporte} set={setAporte} />
-          <Num rotulo="Prazo (meses)" valor={meses} set={setMeses} />
-          {tipo !== 'poupanca' && <Num rotulo={rotuloTaxa} valor={taxaTxt} set={setTaxa} />}
+          <Num rotulo={t('Valor inicial (R$)')} valor={inicial} set={setInicial} />
+          <Num rotulo={t('Aporte mensal (R$)')} valor={aporte} set={setAporte} />
+          <Num rotulo={t('Prazo (meses)')} valor={meses} set={setMeses} />
+          {tipo !== 'poupanca' && <Num rotulo={t(rotuloTaxa)} valor={taxaTxt} set={setTaxa} />}
         </div>
         {tipo !== 'poupanca' && (
           <label className="check">
-            <input type="checkbox" checked={isento} onChange={(e) => setIsento(e.target.checked)} /> Isento de IR (LCI, LCA, CRI, CRA,
-            debênture incentivada)
+            <input type="checkbox" checked={isento} onChange={(e) => setIsento(e.target.checked)} />{' '}
+            {t('Isento de IR (LCI, LCA, CRI, CRA, debênture incentivada)')}
           </label>
         )}
       </Cartao>
-      <Cartao titulo="Resultado">
+      <Cartao titulo={t('Resultado')}>
         {!r.ok ? (
           <p className="erro">{r.erro}</p>
         ) : (
           <>
             <Resultado
               linhas={[
-                ['Total investido', formatarReais(r.ok.totalInvestido)],
-                ['Valor bruto', formatarReais(r.ok.valorBruto)],
-                ['Imposto de renda', `− ${formatarReais(r.ok.impostoRenda)}`, 'baixa'],
+                [t('Total investido'), formatarReais(r.ok.totalInvestido)],
+                [t('Valor bruto'), formatarReais(r.ok.valorBruto)],
+                [t('Imposto de renda'), `− ${formatarReais(r.ok.impostoRenda)}`, 'baixa'],
                 ['IOF', `− ${formatarReais(r.ok.iof)}`, 'baixa'],
-                ['Valor líquido', formatarReais(r.ok.valorLiquido), 'destaque'],
+                [t('Valor líquido'), formatarReais(r.ok.valorLiquido), 'destaque'],
                 [
-                  'Rendimento líquido',
+                  t('Rendimento líquido'),
                   `${formatarReais(r.ok.rendimentoLiquido)} (${formatarPercentual(r.ok.rentabilidadeLiquida)})`,
                   'alta',
                 ],
@@ -164,8 +167,8 @@ function RendaFixa({ cdi, ipca, selic }: { cdi: number; ipca: number; selic: num
             <GraficoEvolucao
               dados={r.ok.evolucao.map((p) => ({ mes: p.mes, investido: p.investido, bruto: p.bruto }))}
               chaves={[
-                { chave: 'bruto', nome: 'Valor bruto', cor: 'var(--alta)' },
-                { chave: 'investido', nome: 'Investido', cor: 'var(--texto-2)' },
+                { chave: 'bruto', nome: t('Valor bruto'), cor: 'var(--alta)' },
+                { chave: 'investido', nome: t('Investido'), cor: 'var(--texto-2)' },
               ]}
             />
           </>
@@ -176,6 +179,7 @@ function RendaFixa({ cdi, ipca, selic }: { cdi: number; ipca: number; selic: num
 }
 
 function Comparar({ cdi, ipca, selic }: { cdi: number; ipca: number; selic: number }) {
+  const t = useT();
   const [valor, setValor] = useState('10000');
   const [meses, setMeses] = useState('24');
   const [cdb, setCdb] = useState('110');
@@ -188,26 +192,26 @@ function Comparar({ cdi, ipca, selic }: { cdi: number; ipca: number; selic: numb
         compararRendaFixa(
           { valorInicial: lerNumero(valor), meses: Math.round(lerNumero(meses)), cdiAnual: cdi, ipcaAnual: ipca, selicAnual: selic },
           [
-            { nome: `CDB ${cdb}% do CDI`, tipo: 'pos_cdi', taxa: lerNumero(cdb) / 100 },
-            { nome: `LCI/LCA ${lci}% do CDI (isenta)`, tipo: 'pos_cdi', taxa: lerNumero(lci) / 100, isentoIR: true },
-            { nome: 'Tesouro Selic (100% CDI aprox.)', tipo: 'pos_cdi', taxa: 1 },
-            { nome: `Prefixado ${pre}% a.a.`, tipo: 'pre', taxa: lerNumero(pre) / 100 },
+            { nome: t('CDB {taxa}% do CDI', { taxa: cdb }), tipo: 'pos_cdi', taxa: lerNumero(cdb) / 100 },
+            { nome: t('LCI/LCA {taxa}% do CDI (isenta)', { taxa: lci }), tipo: 'pos_cdi', taxa: lerNumero(lci) / 100, isentoIR: true },
+            { nome: t('Tesouro Selic (100% CDI aprox.)'), tipo: 'pos_cdi', taxa: 1 },
+            { nome: t('Prefixado {taxa}% a.a.', { taxa: pre }), tipo: 'pre', taxa: lerNumero(pre) / 100 },
             { nome: `IPCA + ${ipcaMais}%`, tipo: 'ipca', taxa: lerNumero(ipcaMais) / 100 },
-            { nome: 'Poupança', tipo: 'poupanca', taxa: 0, isentoIR: true },
+            { nome: t('Poupança'), tipo: 'poupanca', taxa: 0, isentoIR: true },
           ],
         ),
       ),
-    [valor, meses, cdb, lci, pre, ipcaMais, cdi, ipca, selic],
+    [valor, meses, cdb, lci, pre, ipcaMais, cdi, ipca, selic, t],
   );
   return (
-    <Cartao titulo="Qual rende mais no seu prazo?">
+    <Cartao titulo={t('Qual rende mais no seu prazo?')}>
       <div className="grade-campos">
-        <Num rotulo="Valor (R$)" valor={valor} set={setValor} />
-        <Num rotulo="Prazo (meses)" valor={meses} set={setMeses} />
-        <Num rotulo="CDB (% CDI)" valor={cdb} set={setCdb} />
-        <Num rotulo="LCI/LCA (% CDI)" valor={lci} set={setLci} />
-        <Num rotulo="Prefixado (% a.a.)" valor={pre} set={setPre} />
-        <Num rotulo="IPCA + (% a.a.)" valor={ipcaMais} set={setIpcaMais} />
+        <Num rotulo={t('Valor (R$)')} valor={valor} set={setValor} />
+        <Num rotulo={t('Prazo (meses)')} valor={meses} set={setMeses} />
+        <Num rotulo={t('CDB (% CDI)')} valor={cdb} set={setCdb} />
+        <Num rotulo={t('LCI/LCA (% CDI)')} valor={lci} set={setLci} />
+        <Num rotulo={t('Prefixado (% a.a.)')} valor={pre} set={setPre} />
+        <Num rotulo={t('IPCA + (% a.a.)')} valor={ipcaMais} set={setIpcaMais} />
       </div>
       {!r.ok ? (
         <p className="erro">{r.erro}</p>
@@ -216,10 +220,10 @@ function Comparar({ cdi, ipca, selic }: { cdi: number; ipca: number; selic: numb
           <thead>
             <tr>
               <th>#</th>
-              <th>Título</th>
-              <th className="num">Líquido</th>
-              <th className="num">Rendimento</th>
-              <th className="num">IR</th>
+              <th>{t('Título')}</th>
+              <th className="num">{t('Líquido')}</th>
+              <th className="num">{t('Rendimento')}</th>
+              <th className="num">{t('IR')}</th>
             </tr>
           </thead>
           <tbody>
@@ -235,12 +239,13 @@ function Comparar({ cdi, ipca, selic }: { cdi: number; ipca: number; selic: numb
           </tbody>
         </table>
       )}
-      <p className="secundario">Taxas futuras do CDI e do IPCA são consideradas constantes; o resultado real muda com elas.</p>
+      <p className="secundario">{t('Taxas futuras do CDI e do IPCA são consideradas constantes; o resultado real muda com elas.')}</p>
     </Cartao>
   );
 }
 
 function Juros() {
+  const t = useT();
   const [inicial, setInicial] = useState('1000');
   const [aporte, setAporte] = useState('300');
   const [taxa, setTaxa] = useState('10');
@@ -259,31 +264,31 @@ function Juros() {
   );
   return (
     <div className="grade-2">
-      <Cartao titulo="Juros compostos">
+      <Cartao titulo={t('Juros compostos')}>
         <div className="grade-campos">
-          <Num rotulo="Valor inicial (R$)" valor={inicial} set={setInicial} />
-          <Num rotulo="Aporte mensal (R$)" valor={aporte} set={setAporte} />
-          <Num rotulo="Taxa anual (%)" valor={taxa} set={setTaxa} />
-          <Num rotulo="Prazo (anos)" valor={anos} set={setAnos} />
+          <Num rotulo={t('Valor inicial (R$)')} valor={inicial} set={setInicial} />
+          <Num rotulo={t('Aporte mensal (R$)')} valor={aporte} set={setAporte} />
+          <Num rotulo={t('Taxa anual (%)')} valor={taxa} set={setTaxa} />
+          <Num rotulo={t('Prazo (anos)')} valor={anos} set={setAnos} />
         </div>
       </Cartao>
-      <Cartao titulo="Resultado">
+      <Cartao titulo={t('Resultado')}>
         {!r.ok ? (
           <p className="erro">{r.erro}</p>
         ) : (
           <>
             <Resultado
               linhas={[
-                ['Total investido', formatarReais(r.ok.totalInvestido)],
-                ['Juros ganhos', formatarReais(r.ok.juros), 'alta'],
-                ['Valor final', formatarReais(r.ok.valorFinal), 'destaque'],
+                [t('Total investido'), formatarReais(r.ok.totalInvestido)],
+                [t('Juros ganhos'), formatarReais(r.ok.juros), 'alta'],
+                [t('Valor final'), formatarReais(r.ok.valorFinal), 'destaque'],
               ]}
             />
             <GraficoEvolucao
               dados={r.ok.evolucao}
               chaves={[
-                { chave: 'total', nome: 'Total', cor: 'var(--destaque)' },
-                { chave: 'investido', nome: 'Investido', cor: 'var(--texto-2)' },
+                { chave: 'total', nome: t('Total'), cor: 'var(--destaque)' },
+                { chave: 'investido', nome: t('Investido'), cor: 'var(--texto-2)' },
               ]}
             />
           </>
@@ -294,6 +299,7 @@ function Juros() {
 }
 
 function Variavel() {
+  const t = useT();
   const [preco, setPreco] = useState('10');
   const [qtd, setQtd] = useState('100');
   const [dy, setDy] = useState('11');
@@ -318,34 +324,39 @@ function Variavel() {
   );
   return (
     <div className="grade-2">
-      <Cartao titulo="Projeção de ações / FIIs">
+      <Cartao titulo={t('Projeção de ações / FIIs')}>
         <div className="grade-campos">
-          <Num rotulo="Preço atual (R$)" valor={preco} set={setPreco} />
-          <Num rotulo="Quantidade que já tem" valor={qtd} set={setQtd} />
-          <Num rotulo="Dividend yield anual (%)" valor={dy} set={setDy} />
-          <Num rotulo="Valorização anual (%)" valor={valorizacao} set={setValorizacao} dica="Estimativa sua; pode ser 0 ou negativa." />
-          <Num rotulo="Aporte mensal (R$)" valor={aporte} set={setAporte} />
-          <Num rotulo="Prazo (anos)" valor={anos} set={setAnos} />
+          <Num rotulo={t('Preço atual (R$)')} valor={preco} set={setPreco} />
+          <Num rotulo={t('Quantidade que já tem')} valor={qtd} set={setQtd} />
+          <Num rotulo={t('Dividend yield anual (%)')} valor={dy} set={setDy} />
+          <Num
+            rotulo={t('Valorização anual (%)')}
+            valor={valorizacao}
+            set={setValorizacao}
+            dica={t('Estimativa sua; pode ser 0 ou negativa.')}
+          />
+          <Num rotulo={t('Aporte mensal (R$)')} valor={aporte} set={setAporte} />
+          <Num rotulo={t('Prazo (anos)')} valor={anos} set={setAnos} />
         </div>
         <label className="check">
-          <input type="checkbox" checked={reinvestir} onChange={(e) => setReinvestir(e.target.checked)} /> Reinvestir dividendos
+          <input type="checkbox" checked={reinvestir} onChange={(e) => setReinvestir(e.target.checked)} /> {t('Reinvestir dividendos')}
         </label>
       </Cartao>
-      <Cartao titulo="Resultado (estimativa)">
+      <Cartao titulo={t('Resultado (estimativa)')}>
         {!r.ok ? (
           <p className="erro">{r.erro}</p>
         ) : (
           <>
             <Resultado
               linhas={[
-                ['Total investido', formatarReais(r.ok.totalInvestido)],
-                ['Patrimônio final', formatarReais(r.ok.patrimonioFinal), 'destaque'],
-                ['Cotas/ações no fim', formatarNumero(r.ok.quantidadeFinal)],
-                ['Dividendos recebidos', formatarReais(r.ok.dividendosRecebidos), 'alta'],
-                ['Renda mensal no fim', formatarReais(r.ok.rendaMensalFinal), 'alta'],
+                [t('Total investido'), formatarReais(r.ok.totalInvestido)],
+                [t('Patrimônio final'), formatarReais(r.ok.patrimonioFinal), 'destaque'],
+                [t('Cotas/ações no fim'), formatarNumero(r.ok.quantidadeFinal)],
+                [t('Dividendos recebidos'), formatarReais(r.ok.dividendosRecebidos), 'alta'],
+                [t('Renda mensal no fim'), formatarReais(r.ok.rendaMensalFinal), 'alta'],
               ]}
             />
-            <GraficoEvolucao dados={r.ok.evolucao} chaves={[{ chave: 'patrimonio', nome: 'Patrimônio', cor: 'var(--destaque)' }]} />
+            <GraficoEvolucao dados={r.ok.evolucao} chaves={[{ chave: 'patrimonio', nome: t('Patrimônio'), cor: 'var(--destaque)' }]} />
           </>
         )}
       </Cartao>
@@ -354,23 +365,24 @@ function Variavel() {
 }
 
 function PrecoMedio() {
+  const t = useT();
   const [qtdAtual, setQtdAtual] = useState('100');
   const [pmAtual, setPmAtual] = useState('25');
   const [qtdNova, setQtdNova] = useState('50');
   const [precoNovo, setPrecoNovo] = useState('20');
   const pm = precoMedio(lerNumero(qtdAtual) || 0, lerNumero(pmAtual) || 0, lerNumero(qtdNova) || 0, lerNumero(precoNovo) || 0);
   return (
-    <Cartao titulo="Preço médio depois da compra">
+    <Cartao titulo={t('Preço médio depois da compra')}>
       <div className="grade-campos">
-        <Num rotulo="Quantidade atual" valor={qtdAtual} set={setQtdAtual} />
-        <Num rotulo="Preço médio atual (R$)" valor={pmAtual} set={setPmAtual} />
-        <Num rotulo="Quantidade comprada" valor={qtdNova} set={setQtdNova} />
-        <Num rotulo="Preço da compra (R$)" valor={precoNovo} set={setPrecoNovo} />
+        <Num rotulo={t('Quantidade atual')} valor={qtdAtual} set={setQtdAtual} />
+        <Num rotulo={t('Preço médio atual (R$)')} valor={pmAtual} set={setPmAtual} />
+        <Num rotulo={t('Quantidade comprada')} valor={qtdNova} set={setQtdNova} />
+        <Num rotulo={t('Preço da compra (R$)')} valor={precoNovo} set={setPrecoNovo} />
       </div>
       <Resultado
         linhas={[
-          ['Novo preço médio', formatarReais(pm), 'destaque'],
-          ['Quantidade total', formatarNumero((lerNumero(qtdAtual) || 0) + (lerNumero(qtdNova) || 0))],
+          [t('Novo preço médio'), formatarReais(pm), 'destaque'],
+          [t('Quantidade total'), formatarNumero((lerNumero(qtdAtual) || 0) + (lerNumero(qtdNova) || 0))],
         ]}
       />
     </Cartao>
@@ -378,6 +390,7 @@ function PrecoMedio() {
 }
 
 function Valuation() {
+  const t = useT();
   const [div, setDiv] = useState('2,40');
   const [minimo, setMinimo] = useState('6');
   const [lpa, setLpa] = useState('4');
@@ -387,30 +400,30 @@ function Valuation() {
   const nm = numeroMagico(lerNumero(cota), lerNumero(rendMes));
   return (
     <div className="grade-2">
-      <Cartao titulo="Preço teto (Bazin) e valor justo (Graham)">
+      <Cartao titulo={t('Preço teto (Bazin) e valor justo (Graham)')}>
         <div className="grade-campos">
-          <Num rotulo="Dividendos por ação em 12 meses (R$)" valor={div} set={setDiv} />
-          <Num rotulo="Rendimento mínimo desejado (%)" valor={minimo} set={setMinimo} />
-          <Num rotulo="LPA (lucro por ação)" valor={lpa} set={setLpa} />
-          <Num rotulo="VPA (valor patrimonial por ação)" valor={vpa} set={setVpa} />
+          <Num rotulo={t('Dividendos por ação em 12 meses (R$)')} valor={div} set={setDiv} />
+          <Num rotulo={t('Rendimento mínimo desejado (%)')} valor={minimo} set={setMinimo} />
+          <Num rotulo={t('LPA (lucro por ação)')} valor={lpa} set={setLpa} />
+          <Num rotulo={t('VPA (valor patrimonial por ação)')} valor={vpa} set={setVpa} />
         </div>
         <Resultado
           linhas={[
-            ['Preço teto (Bazin)', formatarReais(precoTetoBazin(lerNumero(div), lerNumero(minimo) / 100)), 'destaque'],
-            ['Valor justo (Graham)', formatarReais(valorJustoGraham(lerNumero(lpa), lerNumero(vpa)))],
+            [t('Preço teto (Bazin)'), formatarReais(precoTetoBazin(lerNumero(div), lerNumero(minimo) / 100)), 'destaque'],
+            [t('Valor justo (Graham)'), formatarReais(valorJustoGraham(lerNumero(lpa), lerNumero(vpa)))],
           ]}
         />
       </Cartao>
-      <Cartao titulo="Número mágico do FII">
-        <p className="secundario">Quantas cotas para o rendimento do mês comprar uma cota nova sozinho.</p>
+      <Cartao titulo={t('Número mágico do FII')}>
+        <p className="secundario">{t('Quantas cotas para o rendimento do mês comprar uma cota nova sozinho.')}</p>
         <div className="grade-campos">
-          <Num rotulo="Preço da cota (R$)" valor={cota} set={setCota} />
-          <Num rotulo="Rendimento mensal por cota (R$)" valor={rendMes} set={setRendMes} />
+          <Num rotulo={t('Preço da cota (R$)')} valor={cota} set={setCota} />
+          <Num rotulo={t('Rendimento mensal por cota (R$)')} valor={rendMes} set={setRendMes} />
         </div>
         <Resultado
           linhas={[
-            ['Número mágico', nm == null ? '—' : `${nm} cotas`, 'destaque'],
-            ['Investimento necessário', formatarReais(nm == null ? null : nm * lerNumero(cota))],
+            [t('Número mágico'), nm == null ? '—' : `${nm} cotas`, 'destaque'],
+            [t('Investimento necessário'), formatarReais(nm == null ? null : nm * lerNumero(cota))],
           ]}
         />
       </Cartao>

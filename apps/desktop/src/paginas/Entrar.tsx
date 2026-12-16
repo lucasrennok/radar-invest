@@ -2,8 +2,10 @@ import { ApiError } from '@radar/shared';
 import { useState, type FormEvent } from 'react';
 import { Campo } from '../componentes/ui';
 import { useApp } from '../lib/contexto';
+import { useT } from '../i18n';
 
 export function Entrar() {
+  const t = useT();
   const { api, entrar, config, salvarConfig } = useApp();
   const [modo, setModo] = useState<'entrar' | 'cadastrar'>('entrar');
   const [nome, setNome] = useState('');
@@ -27,7 +29,7 @@ export function Entrar() {
         err instanceof ApiError
           ? err.message
           : err instanceof Error && /fetch|network|Failed/i.test(err.message)
-            ? 'Não consegui falar com o servidor. Confira o endereço.'
+            ? t('Não consegui falar com o servidor. Confira o endereço.')
             : (err as Error).message,
       );
     } finally {
@@ -38,17 +40,17 @@ export function Entrar() {
   return (
     <div className="tela-login">
       <form className="cartao login" onSubmit={enviar}>
-        <h1>📡 Radar Invest</h1>
-        <p className="subtitulo">Métricas, alertas e notícias dos seus investimentos.</p>
+        <h1>{t('📡 Radar Invest')}</h1>
+        <p className="subtitulo">{t('Métricas, alertas e notícias dos seus investimentos.')}</p>
         {modo === 'cadastrar' && (
-          <Campo rotulo="Nome">
+          <Campo rotulo={t('Nome')}>
             <input value={nome} onChange={(e) => setNome(e.target.value)} required minLength={2} autoComplete="name" />
           </Campo>
         )}
-        <Campo rotulo="E-mail">
+        <Campo rotulo={t('E-mail')}>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
         </Campo>
-        <Campo rotulo="Senha" dica={modo === 'cadastrar' ? 'Mínimo de 10 caracteres, com letras e números.' : undefined}>
+        <Campo rotulo={t('Senha')} dica={modo === 'cadastrar' ? t('Mínimo de 10 caracteres, com letras e números.') : undefined}>
           <input
             type="password"
             value={senha}
@@ -58,20 +60,23 @@ export function Entrar() {
           />
         </Campo>
         {mostrarServidor && (
-          <Campo rotulo="Servidor" dica="Endereço da sua API (https://… ou http://localhost:3333).">
+          <Campo rotulo={t('Servidor')} dica={t('Endereço da sua API (https://… ou http://localhost:3333).')}>
             <input value={servidor} onChange={(e) => setServidor(e.target.value)} />
           </Campo>
         )}
         {erro && <p className="erro">{erro}</p>}
         <button className="primario" disabled={enviando}>
-          {enviando ? 'Aguarde…' : modo === 'entrar' ? 'Entrar' : 'Criar conta'}
+          {enviando ? t('Aguarde…') : modo === 'entrar' ? t('Entrar') : t('Criar conta')}
         </button>
         <div className="links">
           <button type="button" className="link" onClick={() => setModo(modo === 'entrar' ? 'cadastrar' : 'entrar')}>
-            {modo === 'entrar' ? 'Criar uma conta' : 'Já tenho conta'}
+            {modo === 'entrar' ? t('Criar uma conta') : t('Já tenho conta')}
           </button>
           <button type="button" className="link" onClick={() => setMostrarServidor((v) => !v)}>
-            ⚙️ Servidor
+            {t('⚙️ Servidor')}
+          </button>
+          <button type="button" className="link" onClick={() => void salvarConfig({ idioma: config.idioma === 'en' ? 'pt' : 'en' })}>
+            🌐 {config.idioma === 'en' ? 'Português' : 'English'}
           </button>
         </div>
       </form>

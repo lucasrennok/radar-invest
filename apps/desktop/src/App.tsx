@@ -14,6 +14,7 @@ import { Favoritos } from './paginas/Favoritos';
 import { Noticias } from './paginas/Noticias';
 import { Notificacoes } from './paginas/Notificacoes';
 import { Painel } from './paginas/Painel';
+import { useT } from './i18n';
 
 const MENU: [string, string][] = [
   ['/', '🏠 Painel'],
@@ -27,6 +28,7 @@ const MENU: [string, string][] = [
 ];
 
 export function App() {
+  const t = useT();
   const { usuario, carregando, api } = useApp();
   const rota = useRota();
   const [naoLidas, setNaoLidas] = useState(0);
@@ -50,7 +52,7 @@ export function App() {
     setTimeout(() => setToast(null), 6000);
   });
 
-  if (carregando) return <div className="estado tela-cheia">Carregando…</div>;
+  if (carregando) return <div className="estado tela-cheia">{t('Carregando…')}</div>;
   if (!usuario) return <Entrar />;
 
   const [caminho = '/', busca = ''] = rota.split('?');
@@ -70,16 +72,16 @@ export function App() {
   return (
     <div className="app">
       <nav className="menu">
-        <div className="marca">📡 Radar Invest</div>
+        <div className="marca">{t('📡 Radar Invest')}</div>
         {MENU.map(([r, nome]) => (
           <a key={r} href={`#${r}`} className={caminho === r ? 'ativo' : ''}>
-            {nome}
+            {t(nome)}
             {r === '/notificacoes' && naoLidas > 0 && <span className="contador">{naoLidas > 99 ? '99+' : naoLidas}</span>}
           </a>
         ))}
         {usuario.papel === 'admin' && (
           <a href="#/admin" className={caminho === '/admin' ? 'ativo' : ''}>
-            🛡️ Administração
+            {t('🛡️ Administração')}
           </a>
         )}
       </nav>

@@ -1,4 +1,5 @@
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
+import { useT } from '../i18n';
 
 // window.prompt não existe no Electron, então o app tem o próprio diálogo de texto.
 interface Pedido {
@@ -15,6 +16,7 @@ const Contexto = createContext<PedirTexto>(async () => null);
 export const usePedirTexto = () => useContext(Contexto);
 
 export function ProvedorDialogo({ children }: { children: ReactNode }) {
+  const t = useT();
   const [pedido, setPedido] = useState<Pedido | null>(null);
   const [texto, setTexto] = useState('');
   const resolver = useRef<(v: string | null) => void>(() => undefined);
@@ -56,7 +58,7 @@ export function ProvedorDialogo({ children }: { children: ReactNode }) {
             />
             <div className="linha fim">
               <button type="button" onClick={() => fechar(null)}>
-                Cancelar
+                {t('Cancelar')}
               </button>
               <button className={pedido.perigo ? 'perigo' : 'primario'}>{pedido.confirmar ?? 'OK'}</button>
             </div>

@@ -6,6 +6,7 @@ import {
   precoTetoBazin,
   valorJustoGraham,
   type Favorito,
+  formatarData,
 } from '@radar/shared';
 import { useState } from 'react';
 import { GraficoPreco } from '../componentes/Grafico';
@@ -13,6 +14,7 @@ import { Aviso, Cartao, Estado, Variacao } from '../componentes/ui';
 import { useApp } from '../lib/contexto';
 import { useCarregar } from '../lib/hooks';
 import { ir } from '../lib/rota';
+import { useT } from '../i18n';
 
 const PERIODOS = [
   ['1mo', '1M'],
@@ -44,6 +46,7 @@ interface Indicadores {
 }
 
 export function Ativo({ ticker }: { ticker: string }) {
+  const t = useT();
   const { api } = useApp();
   const [periodo, setPeriodo] = useState<(typeof PERIODOS)[number][0]>('1y');
   const analise = useCarregar(() => api.analise(ticker), [api, ticker], 60_000);
@@ -68,7 +71,7 @@ export function Ativo({ ticker }: { ticker: string }) {
   return (
     <div className="pagina">
       <button className="link voltar" onClick={() => history.back()}>
-        ← Voltar
+        {t('← Voltar')}
       </button>
       <Estado carregando={analise.carregando} erro={analise.erro}>
         {a && (
@@ -83,72 +86,72 @@ export function Ativo({ ticker }: { ticker: string }) {
                 </div>
               </div>
               <div className="acoes">
-                <button onClick={alternarFavorito}>{favorito ? '★ Favorito' : '☆ Favoritar'}</button>
+                <button onClick={alternarFavorito}>{favorito ? t('★ Favorito') : t('☆ Favoritar')}</button>
                 <button className="primario" onClick={() => ir(`/alertas?ticker=${ticker}`)}>
-                  🔔 Criar alerta
+                  {t('🔔 Criar alerta')}
                 </button>
               </div>
             </div>
 
             <Cartao
-              titulo="Histórico"
+              titulo={t('Histórico')}
               acoes={PERIODOS.map(([p, rotulo]) => (
                 <button key={p} className={p === periodo ? 'ativo' : ''} onClick={() => setPeriodo(p)}>
-                  {rotulo}
+                  {t(rotulo)}
                 </button>
               ))}
             >
-              <Estado carregando={historico.carregando} erro={historico.erro} vazio={historico.dados?.length === 0 && 'Sem histórico.'}>
+              <Estado carregando={historico.carregando} erro={historico.erro} vazio={historico.dados?.length === 0 && t('Sem histórico.')}>
                 <GraficoPreco pontos={historico.dados ?? []} />
                 <p className="legenda">
-                  <span className="cor-destaque">— MM20</span> <span className="secundario">- - MM50</span>
+                  <span className="cor-destaque">{t('— MM20')}</span> <span className="secundario">{t('- - MM50')}</span>
                 </p>
               </Estado>
             </Cartao>
 
             <div className="grade-2">
-              <Cartao titulo="📊 Técnico (1 ano)">
+              <Cartao titulo={t('📊 Técnico (1 ano)')}>
                 {tec && (
                   <dl className="metricas">
-                    <dt>Tendência</dt>
-                    <dd className={tec.tendencia === 'alta' ? 'alta' : tec.tendencia === 'baixa' ? 'baixa' : ''}>{tec.tendencia}</dd>
-                    <dt>Retorno no período</dt>
+                    <dt>{t('Tendência')}</dt>
+                    <dd className={tec.tendencia === 'alta' ? 'alta' : tec.tendencia === 'baixa' ? 'baixa' : ''}>{t(tec.tendencia)}</dd>
+                    <dt>{t('Retorno no período')}</dt>
                     <dd>
                       <Variacao valor={tec.retornoPeriodo * 100} />
                     </dd>
-                    <dt>Volatilidade anual</dt>
+                    <dt>{t('Volatilidade anual')}</dt>
                     <dd>{formatarPercentual(tec.volatilidadeAnual).replace('+', '')}</dd>
-                    <dt>Maior queda (drawdown)</dt>
+                    <dt>{t('Maior queda (drawdown)')}</dt>
                     <dd className="baixa">{formatarPercentual(-Math.abs(tec.drawdownMaximo))}</dd>
-                    <dt>IFR (RSI 14)</dt>
+                    <dt>{t('IFR (RSI 14)')}</dt>
                     <dd>
                       {formatarNumero(tec.rsi14)}{' '}
-                      {tec.rsi14 != null && (tec.rsi14 > 70 ? '(sobrecomprado)' : tec.rsi14 < 30 ? '(sobrevendido)' : '')}
+                      {tec.rsi14 != null && (tec.rsi14 > 70 ? t('(sobrecomprado)') : tec.rsi14 < 30 ? t('(sobrevendido)') : '')}
                     </dd>
-                    <dt>Médias 20 / 50 / 200</dt>
+                    <dt>{t('Médias 20 / 50 / 200')}</dt>
                     <dd>{[tec.mm20, tec.mm50, tec.mm200].map((m) => formatarNumero(m)).join(' / ')}</dd>
-                    <dt>Sharpe (vs CDI)</dt>
+                    <dt>{t('Sharpe (vs CDI)')}</dt>
                     <dd>{formatarNumero(tec.sharpe)}</dd>
                   </dl>
                 )}
               </Cartao>
-              <Cartao titulo="🏦 Fundamentos">
+              <Cartao titulo={t('🏦 Fundamentos')}>
                 {ind && (
                   <>
                     <dl className="metricas">
-                      <dt>P/L</dt>
+                      <dt>{t('P/L')}</dt>
                       <dd>{formatarNumero(ind.pl)}</dd>
-                      <dt>P/VP</dt>
+                      <dt>{t('P/VP')}</dt>
                       <dd>{formatarNumero(ind.pvp)}</dd>
-                      <dt>Dividend yield (12m)</dt>
+                      <dt>{t('Dividend yield (12m)')}</dt>
                       <dd>{formatarPercentual(ind.dividendYield).replace('+', '')}</dd>
-                      <dt>ROE</dt>
+                      <dt>{t('ROE')}</dt>
                       <dd>{formatarPercentual(ind.roe).replace('+', '')}</dd>
-                      <dt>Preço teto (Bazin, 6%)</dt>
+                      <dt>{t('Preço teto (Bazin, 6%)')}</dt>
                       <dd>{formatarReais(teto)}</dd>
-                      <dt>Valor justo (Graham)</dt>
+                      <dt>{t('Valor justo (Graham)')}</dt>
                       <dd>{formatarReais(graham)}</dd>
-                      <dt>Volume do dia</dt>
+                      <dt>{t('Volume do dia')}</dt>
                       <dd>{formatarCompacto(a.cotacao.volume)}</dd>
                     </dl>
                     {ind.pontosPositivos.map((p) => (
@@ -166,23 +169,23 @@ export function Ativo({ ticker }: { ticker: string }) {
               </Cartao>
             </div>
 
-            <Cartao titulo="📰 Notícias">
+            <Cartao titulo={t('📰 Notícias')}>
               <Estado
                 carregando={noticias.carregando}
                 erro={noticias.erro}
-                vazio={noticias.dados?.noticias.length === 0 && 'Nenhuma notícia recente.'}
+                vazio={noticias.dados?.noticias.length === 0 && t('Nenhuma notícia recente.')}
               >
                 <ul className="noticias">
                   {noticias.dados?.noticias.slice(0, 10).map((n) => (
                     <li key={n.link}>
-                      <span className={`sentimento ${n.sentimento}`} title={n.sentimento} />
+                      <span className={`sentimento ${n.sentimento}`} title={t(n.sentimento)} />
                       <a href={n.link} target="_blank" rel="noreferrer noopener">
                         {n.titulo}
                       </a>
                       <span className="secundario">
                         {' '}
                         · {n.fonte}
-                        {n.publicadaEm && ` · ${new Date(n.publicadaEm).toLocaleDateString('pt-BR')}`}
+                        {n.publicadaEm && ` · ${formatarData(n.publicadaEm)}`}
                       </span>
                     </li>
                   ))}

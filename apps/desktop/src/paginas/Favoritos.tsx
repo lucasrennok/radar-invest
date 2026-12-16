@@ -6,10 +6,12 @@ import { Cartao, Estado, Variacao } from '../componentes/ui';
 import { useApp } from '../lib/contexto';
 import { useCarregar } from '../lib/hooks';
 import { ir } from '../lib/rota';
+import { useT } from '../i18n';
 
 const nomeTipo: Record<Favorito['tipo'], string> = { acao: 'Ação', fii: 'FII', etf: 'ETF', bdr: 'BDR', indice: 'Índice' };
 
 export function Favoritos() {
+  const t = useT();
   const { api } = useApp();
   const [filtro, setFiltro] = useState<'todos' | 'acao' | 'fii'>('todos');
   const [erro, setErro] = useState<string | null>(null);
@@ -37,10 +39,10 @@ export function Favoritos() {
 
   async function editarNota(f: Favorito) {
     const nota = await pedirTexto({
-      titulo: `Nota para ${f.ticker}`,
-      mensagem: 'Fica cifrada no servidor. Deixe vazio para apagar.',
+      titulo: t('Nota para {ticker}', { ticker: f.ticker }),
+      mensagem: t('Fica cifrada no servidor. Deixe vazio para apagar.'),
       valor: f.nota ?? '',
-      confirmar: 'Salvar',
+      confirmar: t('Salvar'),
     });
     if (nota === null) return;
     await api.atualizarNotaFavorito(f.id, nota.trim() || null);
@@ -52,26 +54,26 @@ export function Favoritos() {
   return (
     <div className="pagina">
       <div className="topo">
-        <h1>⭐ Favoritos</h1>
-        <BuscaAtivo aoEscolher={adicionar} placeholder="Adicionar ação ou FII…" />
+        <h1>{t('⭐ Favoritos')}</h1>
+        <BuscaAtivo aoEscolher={adicionar} placeholder={t('Adicionar ação ou FII…')} />
       </div>
       {erro && <p className="erro">{erro}</p>}
       <Cartao
         acoes={(['todos', 'acao', 'fii'] as const).map((f) => (
           <button key={f} className={filtro === f ? 'ativo' : ''} onClick={() => setFiltro(f)}>
-            {f === 'todos' ? 'Todos' : f === 'acao' ? 'Ações' : 'FIIs'}
+            {f === 'todos' ? t('Todos') : f === 'acao' ? t('Ações') : 'FIIs'}
           </button>
         ))}
         titulo={`${itens.length} ativo(s)`}
       >
-        <Estado carregando={lista.carregando} erro={lista.erro} vazio={itens.length === 0 && 'Nada por aqui ainda. Use a busca acima.'}>
+        <Estado carregando={lista.carregando} erro={lista.erro} vazio={itens.length === 0 && t('Nada por aqui ainda. Use a busca acima.')}>
           <table className="tabela">
             <thead>
               <tr>
-                <th>Ativo</th>
-                <th className="num">Preço</th>
-                <th className="num">Dia</th>
-                <th>Nota</th>
+                <th>{t('Ativo')}</th>
+                <th className="num">{t('Preço')}</th>
+                <th className="num">{t('Dia')}</th>
+                <th>{t('Nota')}</th>
                 <th />
               </tr>
             </thead>
@@ -79,7 +81,7 @@ export function Favoritos() {
               {itens.map((f) => (
                 <tr key={f.id}>
                   <td className="clicavel" onClick={() => ir(`/ativo/${f.ticker}`)}>
-                    <strong>{f.ticker}</strong> <span className="etiqueta">{nomeTipo[f.tipo]}</span>
+                    <strong>{f.ticker}</strong> <span className="etiqueta">{t(nomeTipo[f.tipo])}</span>
                   </td>
                   <td className="num">{formatarReais(f.cotacao?.preco)}</td>
                   <td className="num">
@@ -89,12 +91,12 @@ export function Favoritos() {
                     {f.nota ?? '+ nota'}
                   </td>
                   <td className="num">
-                    <button className="link" onClick={() => ir(`/alertas?ticker=${f.ticker}`)} title="Criar alerta">
+                    <button className="link" onClick={() => ir(`/alertas?ticker=${f.ticker}`)} title={t('Criar alerta')}>
                       🔔
                     </button>
                     <button
                       className="link perigo"
-                      title="Remover"
+                      title={t('Remover')}
                       onClick={async () => {
                         await api.removerFavorito(f.id);
                         await lista.recarregar(true);

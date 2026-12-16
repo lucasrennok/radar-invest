@@ -1,7 +1,9 @@
+import { formatarData } from '@radar/shared';
 import { useState } from 'react';
 import { Cartao, Estado } from '../componentes/ui';
 import { useApp } from '../lib/contexto';
 import { useCarregar } from '../lib/hooks';
+import { useT } from '../i18n';
 
 interface UsuarioAdmin {
   id: string;
@@ -14,6 +16,7 @@ interface UsuarioAdmin {
 
 /** Painel do administrador: números gerais e contas (ativar/desativar, promover). */
 export function Admin() {
+  const t = useT();
   const { api, usuario } = useApp();
   const [erro, setErro] = useState<string | null>(null);
   const stats = useCarregar(() => api.admin.estatisticas(), [api], 30_000);
@@ -32,7 +35,7 @@ export function Admin() {
   return (
     <div className="pagina">
       <div className="topo">
-        <h1>🛡️ Administração</h1>
+        <h1>{t('🛡️ Administração')}</h1>
         <button
           onClick={() =>
             api.admin.limparCache().then(
@@ -41,7 +44,7 @@ export function Admin() {
             )
           }
         >
-          Limpar cache de mercado da API
+          {t('Limpar cache de mercado da API')}
         </button>
       </div>
       {erro && <p className="erro">{erro}</p>}
@@ -50,11 +53,11 @@ export function Admin() {
           {stats.dados &&
             (
               [
-                ['Usuários', stats.dados.usuarios],
-                ['Favoritos', stats.dados.favoritos],
-                ['Alertas ativos', stats.dados.alertasAtivos],
-                ['Eventos (24h)', stats.dados.eventos24h],
-                ['Conectados agora', stats.dados.conexoesTempoReal],
+                [t('Usuários'), stats.dados.usuarios],
+                [t('Favoritos'), stats.dados.favoritos],
+                [t('Alertas ativos'), stats.dados.alertasAtivos],
+                [t('Eventos (24h)'), stats.dados.eventos24h],
+                [t('Conectados agora'), stats.dados.conexoesTempoReal],
               ] as const
             ).map(([nome, valor]) => (
               <div key={nome} className="cartao mini">
@@ -64,15 +67,15 @@ export function Admin() {
             ))}
         </div>
       </Estado>
-      <Cartao titulo="Contas">
+      <Cartao titulo={t('Contas')}>
         <Estado carregando={usuarios.carregando} erro={usuarios.erro}>
           <table className="tabela">
             <thead>
               <tr>
-                <th>Nome</th>
-                <th>E-mail</th>
-                <th>Papel</th>
-                <th>Desde</th>
+                <th>{t('Nome')}</th>
+                <th>{t('E-mail')}</th>
+                <th>{t('Papel')}</th>
+                <th>{t('Desde')}</th>
                 <th />
               </tr>
             </thead>
@@ -82,15 +85,15 @@ export function Admin() {
                   <td>{u.nome}</td>
                   <td>{u.email}</td>
                   <td>{u.papel}</td>
-                  <td className="secundario">{new Date(u.criadoEm).toLocaleDateString('pt-BR')}</td>
+                  <td className="secundario">{formatarData(u.criadoEm)}</td>
                   <td className="num">
                     {u.id !== usuario?.id && (
                       <>
                         <button className="link" onClick={() => alterar(u.id, { papel: u.papel === 'admin' ? 'usuario' : 'admin' })}>
-                          {u.papel === 'admin' ? 'Tirar admin' : 'Tornar admin'}
+                          {u.papel === 'admin' ? t('Tirar admin') : t('Tornar admin')}
                         </button>
                         <button className="link perigo" onClick={() => alterar(u.id, { desativado: !u.desativado })}>
-                          {u.desativado ? 'Reativar' : 'Desativar'}
+                          {u.desativado ? t('Reativar') : t('Desativar')}
                         </button>
                       </>
                     )}

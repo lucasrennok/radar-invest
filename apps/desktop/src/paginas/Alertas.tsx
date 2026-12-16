@@ -1,8 +1,9 @@
-import { condicoesAlerta, formatarPercentual, formatarReais, type CondicaoAlerta } from '@radar/shared';
+import { condicoesAlerta, formatarPercentual, formatarReais, type CondicaoAlerta, formatarData } from '@radar/shared';
 import { useState, type FormEvent } from 'react';
 import { Campo, Cartao, Estado } from '../componentes/ui';
 import { useApp } from '../lib/contexto';
 import { lerNumero, useCarregar } from '../lib/hooks';
+import { useT } from '../i18n';
 
 export const nomesCondicao: Record<CondicaoAlerta, string> = {
   preco_acima: 'Preço sobe acima de (R$)',
@@ -12,6 +13,7 @@ export const nomesCondicao: Record<CondicaoAlerta, string> = {
 };
 
 export function Alertas({ tickerInicial = '' }: { tickerInicial?: string }) {
+  const t = useT();
   const { api } = useApp();
   const lista = useCarregar(() => api.alertas(), [api]);
   const [ticker, setTicker] = useState(tickerInicial);
@@ -38,23 +40,23 @@ export function Alertas({ tickerInicial = '' }: { tickerInicial?: string }) {
 
   return (
     <div className="pagina">
-      <h1>🔔 Alertas de preço</h1>
-      <p className="secundario">Você recebe a notificação no desktop e no celular, porque estão na mesma conta.</p>
-      <Cartao titulo="Novo alerta">
+      <h1>{t('🔔 Alertas de preço')}</h1>
+      <p className="secundario">{t('Você recebe a notificação no desktop e no celular, porque estão na mesma conta.')}</p>
+      <Cartao titulo={t('Novo alerta')}>
         <form className="linha-form" onSubmit={criar}>
-          <Campo rotulo="Ativo">
+          <Campo rotulo={t('Ativo')}>
             <input value={ticker} onChange={(e) => setTicker(e.target.value.toUpperCase())} placeholder="PETR4" required maxLength={8} />
           </Campo>
-          <Campo rotulo="Quando">
+          <Campo rotulo={t('Quando')}>
             <select value={condicao} onChange={(e) => setCondicao(e.target.value as CondicaoAlerta)}>
               {condicoesAlerta.map((c) => (
                 <option key={c} value={c}>
-                  {nomesCondicao[c]}
+                  {t(nomesCondicao[c])}
                 </option>
               ))}
             </select>
           </Campo>
-          <Campo rotulo="Valor">
+          <Campo rotulo={t('Valor')}>
             <input
               value={valor}
               onChange={(e) => setValor(e.target.value)}
@@ -64,14 +66,14 @@ export function Alertas({ tickerInicial = '' }: { tickerInicial?: string }) {
             />
           </Campo>
           <label className="check">
-            <input type="checkbox" checked={repetir} onChange={(e) => setRepetir(e.target.checked)} /> Repetir (no máx. 1x por hora)
+            <input type="checkbox" checked={repetir} onChange={(e) => setRepetir(e.target.checked)} /> {t('Repetir (no máx. 1x por hora)')}
           </label>
-          <button className="primario">Criar</button>
+          <button className="primario">{t('Criar')}</button>
         </form>
         {erro && <p className="erro">{erro}</p>}
       </Cartao>
-      <Cartao titulo="Meus alertas">
-        <Estado carregando={lista.carregando} erro={lista.erro} vazio={lista.dados?.length === 0 && 'Nenhum alerta ainda.'}>
+      <Cartao titulo={t('Meus alertas')}>
+        <Estado carregando={lista.carregando} erro={lista.erro} vazio={lista.dados?.length === 0 && t('Nenhum alerta ainda.')}>
           <table className="tabela">
             <tbody>
               {lista.dados?.map((a) => (
@@ -80,11 +82,11 @@ export function Alertas({ tickerInicial = '' }: { tickerInicial?: string }) {
                     <strong>{a.ticker}</strong>
                   </td>
                   <td>
-                    {nomesCondicao[a.condicao].replace(/ \(.*\)/, '')} {descricao(a.condicao, a.valor)}
+                    {t(nomesCondicao[a.condicao]).replace(/ \(.*\)/, '')} {descricao(a.condicao, a.valor)}
                   </td>
                   <td className="secundario">
-                    {a.repetir ? 'repete' : 'uma vez'}
-                    {a.ultimoDisparoEm && ` · disparou ${new Date(a.ultimoDisparoEm).toLocaleString('pt-BR')}`}
+                    {a.repetir ? 'repete' : t('uma vez')}
+                    {a.ultimoDisparoEm && ` · ${t('disparou {quando}', { quando: formatarData(a.ultimoDisparoEm, true) })}`}
                   </td>
                   <td className="num">
                     <label className="check">
@@ -96,7 +98,7 @@ export function Alertas({ tickerInicial = '' }: { tickerInicial?: string }) {
                           await lista.recarregar(true);
                         }}
                       />
-                      ativo
+                      {t('ativo')}
                     </label>
                     <button
                       className="link perigo"

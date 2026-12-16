@@ -1,11 +1,15 @@
+import { formatarData } from '@radar/shared';
 import { useState } from 'react';
+import { Aparencia } from '../componentes/Aparencia';
 import { usePedirTexto } from '../componentes/Dialogo';
 import { Campo, Cartao } from '../componentes/ui';
 import { useApp } from '../lib/contexto';
 import { useCarregar } from '../lib/hooks';
 import { ponte } from '../lib/ponte';
+import { useT } from '../i18n';
 
 export function Configuracoes() {
+  const t = useT();
   const { api, usuario, config, salvarConfig, sair, recarregarUsuario } = useApp();
   const pedirTexto = usePedirTexto();
   const info = useCarregar(() => ponte.info(), []);
@@ -32,31 +36,36 @@ export function Configuracoes() {
     executar(async () => {
       await api.salvarPreferencias(p);
       await recarregarUsuario();
-    }, 'Preferência salva.');
+    }, t('Preferência salva.'));
 
   return (
     <div className="pagina">
-      <h1>⚙️ Configurações</h1>
+      <h1>{t('⚙️ Configurações')}</h1>
       {mensagem && <p className="sucesso">{mensagem}</p>}
       {erro && <p className="erro">{erro}</p>}
 
+      <Aparencia />
+
       <div className="grade-2">
-        <Cartao titulo="Conta">
+        <Cartao titulo={t('Conta')}>
           <p>
-            <strong>{usuario?.nome}</strong> · {usuario?.email} {usuario?.papel === 'admin' && <span className="etiqueta">admin</span>}
+            <strong>{usuario?.nome}</strong> · {usuario?.email}{' '}
+            {usuario?.papel === 'admin' && <span className="etiqueta">{t('admin')}</span>}
           </p>
-          <p className="secundario">Conta criada em {usuario && new Date(usuario.criadoEm).toLocaleDateString('pt-BR')}</p>
-          <button onClick={sair}>Sair deste computador</button>
+          <p className="secundario">
+            {t('Conta criada em')} {usuario && formatarData(usuario.criadoEm)}
+          </p>
+          <button onClick={sair}>{t('Sair deste computador')}</button>
         </Cartao>
 
-        <Cartao titulo="Notificações">
+        <Cartao titulo={t('Notificações')}>
           <label className="check">
             <input
               type="checkbox"
               checked={prefs.notificarDesktop !== false}
               onChange={(e) => salvarPref({ notificarDesktop: e.target.checked })}
             />{' '}
-            Receber no computador
+            {t('Receber no computador')}
           </label>
           <label className="check">
             <input
@@ -64,41 +73,43 @@ export function Configuracoes() {
               checked={prefs.notificarPush !== false}
               onChange={(e) => salvarPref({ notificarPush: e.target.checked })}
             />{' '}
-            Receber no celular (push)
+            {t('Receber no celular (push)')}
           </label>
           <label className="check">
             <input type="checkbox" checked={prefs.resumoDiario === true} onChange={(e) => salvarPref({ resumoDiario: e.target.checked })} />{' '}
-            Resumo dos favoritos no fim do pregão (dias úteis, 18h15)
+            {t('Resumo dos favoritos no fim do pregão (dias úteis, 18h15)')}
           </label>
           <label className="check">
             <input
               type="checkbox"
               checked={config.notificacoesNativas}
-              onChange={(e) => executar(() => salvarConfig({ notificacoesNativas: e.target.checked }), 'Salvo.')}
+              onChange={(e) => executar(() => salvarConfig({ notificacoesNativas: e.target.checked }), t('Salvo.'))}
             />{' '}
-            Mostrar aviso do Windows
+            {t('Mostrar aviso do Windows')}
           </label>
-          <button onClick={() => executar(() => ponte.testarNotificacao(), 'Notificação de teste enviada.')}>Testar notificação</button>
+          <button onClick={() => executar(() => ponte.testarNotificacao(), t('Notificação de teste enviada.'))}>
+            {t('Testar notificação')}
+          </button>
         </Cartao>
 
-        <Cartao titulo="Aplicativo">
+        <Cartao titulo={t('Aplicativo')}>
           <label className="check">
             <input
               type="checkbox"
               checked={config.minimizarNaBandeja}
-              onChange={(e) => executar(() => salvarConfig({ minimizarNaBandeja: e.target.checked }), 'Salvo.')}
+              onChange={(e) => executar(() => salvarConfig({ minimizarNaBandeja: e.target.checked }), t('Salvo.'))}
             />{' '}
-            Ao fechar, continuar na bandeja (para receber alertas)
+            {t('Ao fechar, continuar na bandeja (para receber alertas)')}
           </label>
           <label className="check">
             <input
               type="checkbox"
               checked={config.iniciarComWindows}
-              onChange={(e) => executar(() => salvarConfig({ iniciarComWindows: e.target.checked }), 'Salvo.')}
+              onChange={(e) => executar(() => salvarConfig({ iniciarComWindows: e.target.checked }), t('Salvo.'))}
             />{' '}
-            Iniciar com o Windows
+            {t('Iniciar com o Windows')}
           </label>
-          <Campo rotulo="Servidor da API" dica="https:// obrigatório fora do localhost. Ao trocar, você precisa entrar de novo.">
+          <Campo rotulo={t('Servidor da API')} dica={t('https:// obrigatório fora do localhost. Ao trocar, você precisa entrar de novo.')}>
             <div className="linha">
               <input value={servidor} onChange={(e) => setServidor(e.target.value)} />
               <button
@@ -106,23 +117,26 @@ export function Configuracoes() {
                   executar(async () => {
                     await sair();
                     await salvarConfig({ servidor });
-                  }, 'Servidor alterado.')
+                  }, t('Servidor alterado.'))
                 }
               >
-                Salvar
+                {t('Salvar')}
               </button>
             </div>
           </Campo>
           <p className="secundario">
-            Versão {info.dados?.versao} · dados em {info.dados?.pastaDados}
+            {t('Versão')} {info.dados?.versao} {t('· dados em')} {info.dados?.pastaDados}
           </p>
         </Cartao>
 
-        <Cartao titulo="🔒 Segurança">
-          <Campo rotulo="Senha atual">
+        <Cartao titulo={t('🔒 Segurança')}>
+          <Campo rotulo={t('Senha atual')}>
             <input type="password" value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} autoComplete="current-password" />
           </Campo>
-          <Campo rotulo="Nova senha" dica="Mínimo de 10 caracteres, com letras e números. Os outros aparelhos serão desconectados.">
+          <Campo
+            rotulo={t('Nova senha')}
+            dica={t('Mínimo de 10 caracteres, com letras e números. Os outros aparelhos serão desconectados.')}
+          >
             <input type="password" value={novaSenha} onChange={(e) => setNovaSenha(e.target.value)} autoComplete="new-password" />
           </Campo>
           <button
@@ -131,16 +145,19 @@ export function Configuracoes() {
                 await api.trocarSenha(senhaAtual, novaSenha);
                 setSenhaAtual('');
                 setNovaSenha('');
-              }, 'Senha alterada.')
+              }, t('Senha alterada.'))
             }
           >
-            Trocar senha
+            {t('Trocar senha')}
           </button>
-          <h3>Sessões abertas</h3>
+          <h3>{t('Sessões abertas')}</h3>
           <ul className="sessoes">
             {sessoes.dados?.map((s) => (
               <li key={s.id}>
-                {s.dispositivo ?? 'Aparelho'} <span className="secundario">desde {new Date(s.criadoEm).toLocaleString('pt-BR')}</span>
+                {s.dispositivo ?? t('Aparelho')}{' '}
+                <span className="secundario">
+                  {t('desde')} {formatarData(s.criadoEm, true)}
+                </span>
               </li>
             ))}
           </ul>
@@ -150,26 +167,29 @@ export function Configuracoes() {
               executar(async () => {
                 await api.sairDeTodos();
                 await sair();
-              }, 'Todos os aparelhos foram desconectados.')
+              }, t('Todos os aparelhos foram desconectados.'))
             }
           >
-            Sair de todos os aparelhos
+            {t('Sair de todos os aparelhos')}
           </button>
         </Cartao>
 
-        <Cartao titulo="🧹 Dados deste computador">
+        <Cartao titulo={t('🧹 Dados deste computador')}>
           <p className="secundario">
-            O cache guarda cotações e telas já abertas. "Restaurar o app" volta ao padrão de fábrica: sai da conta, apaga a sessão salva, as
-            configurações locais e o cache, e reinicia. Seus dados no servidor continuam lá.
+            {t(
+              'O cache guarda cotações e telas já abertas. "Restaurar o app" volta ao padrão de fábrica: sai da conta, apaga a sessão salva, as configurações locais e o cache, e reinicia. Seus dados no servidor continuam lá.',
+            )}
           </p>
           <div className="linha">
-            <button onClick={() => executar(() => ponte.limparCache(), 'Cache limpo.')}>Limpar cache</button>
+            <button onClick={() => executar(() => ponte.limparCache(), t('Cache limpo.'))}>{t('Limpar cache')}</button>
             <button
               className="perigo"
               onClick={async () => {
                 if (
                   !window.confirm(
-                    'Restaurar o app ao padrão? Sai da conta e apaga sessão, configurações e cache deste computador. O app vai reiniciar.',
+                    t(
+                      'Restaurar o app ao padrão? Sai da conta e apaga sessão, configurações e cache deste computador. O app vai reiniciar.',
+                    ),
                   )
                 )
                   return;
@@ -177,12 +197,12 @@ export function Configuracoes() {
                 await ponte.limparDadosDoComputador();
               }}
             >
-              Restaurar o app (padrão de fábrica)
+              {t('Restaurar o app (padrão de fábrica)')}
             </button>
           </div>
         </Cartao>
 
-        <Cartao titulo="📦 Meus dados (LGPD)">
+        <Cartao titulo={t('📦 Meus dados (LGPD)')}>
           <button
             onClick={() =>
               executar(async () => {
@@ -193,49 +213,50 @@ export function Configuracoes() {
                 a.download = 'radar-invest-meus-dados.json';
                 a.click();
                 URL.revokeObjectURL(url);
-              }, 'Arquivo exportado.')
+              }, t('Arquivo exportado.'))
             }
           >
-            Exportar meus dados (JSON)
+            {t('Exportar meus dados (JSON)')}
           </button>
           <button
             className="perigo"
             onClick={async () => {
               const senha = await pedirTexto({
-                titulo: 'Apagar meus dados',
-                mensagem:
+                titulo: t('Apagar meus dados'),
+                mensagem: t(
                   'Apaga favoritos, carteira, alertas, notificações e preferências no servidor. A conta e o login continuam. Não tem volta: exporte antes se quiser guardar. Digite sua senha.',
+                ),
                 senha: true,
-                confirmar: 'Apagar dados',
+                confirmar: t('Apagar dados'),
                 perigo: true,
               });
               if (senha)
                 void executar(async () => {
                   await api.apagarMeusDados(senha);
                   await recarregarUsuario();
-                }, 'Seus dados foram apagados. A conta continua ativa.');
+                }, t('Seus dados foram apagados. A conta continua ativa.'));
             }}
           >
-            Apagar meus dados (manter conta)
+            {t('Apagar meus dados (manter conta)')}
           </button>
           <button
             className="perigo"
             onClick={async () => {
               const senha = await pedirTexto({
-                titulo: 'Excluir conta',
-                mensagem: 'Isto apaga sua conta e todos os dados no servidor, sem volta. Digite sua senha para confirmar.',
+                titulo: t('Excluir conta'),
+                mensagem: t('Isto apaga sua conta e todos os dados no servidor, sem volta. Digite sua senha para confirmar.'),
                 senha: true,
-                confirmar: 'Excluir para sempre',
+                confirmar: t('Excluir para sempre'),
                 perigo: true,
               });
               if (senha)
                 void executar(async () => {
                   await api.excluirConta(senha);
                   await sair();
-                }, 'Conta excluída.');
+                }, t('Conta excluída.'));
             }}
           >
-            Excluir minha conta
+            {t('Excluir minha conta')}
           </button>
         </Cartao>
       </div>
