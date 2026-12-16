@@ -4,6 +4,9 @@ export interface ConfigLocal {
   minimizarNaBandeja: boolean;
   iniciarComWindows: boolean;
   notificacoesNativas: boolean;
+  idioma: 'pt' | 'en';
+  modo: 'escuro' | 'claro' | 'sistema';
+  tema: 'radar' | 'terminal' | 'aurora' | 'areia' | 'oceano';
 }
 
 export interface Ponte {
@@ -34,6 +37,9 @@ function ponteEmMemoria(): Ponte {
     minimizarNaBandeja: true,
     iniciarComWindows: false,
     notificacoesNativas: true,
+    idioma: 'pt',
+    modo: 'escuro',
+    tema: 'radar',
   };
   let sessao: string | null = null;
   const nada = () => () => undefined;

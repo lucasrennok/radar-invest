@@ -1,10 +1,24 @@
-import { app, BrowserWindow, ipcMain, Menu, nativeImage, net, Notification, protocol, session, shell, Tray } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu, nativeImage, nativeTheme, net, Notification, protocol, session, shell, Tray } from 'electron';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { apagarTudoLocal, lerConfig, lerSessao, salvarConfig, salvarSessao, type ConfigLocal } from './armazenamento';
+import { apagarTudoLocal, lerConfig, lerSessao, salvarConfig, salvarSessao } from './armazenamento';
 import { ConexaoTempoReal, type EventoTempoReal } from './tempoReal';
 
 const DEV_URL = process.env.VITE_DEV_SERVER_URL;
+
+/** Textos do processo principal (bandeja e notificação de teste) no idioma escolhido. */
+const textos = {
+  pt: { abrir: 'Abrir Radar Invest', sair: 'Sair', teste: 'As notificações estão funcionando.' },
+  en: { abrir: 'Open Radar Invest', sair: 'Quit', teste: 'Notifications are working.' },
+};
+const txt = () => textos[lerConfig().idioma] ?? textos.pt;
+
+/** Cor de fundo da janela antes da tela carregar, para não piscar escuro no modo claro. */
+function corDeFundo(): string {
+  const { modo } = lerConfig();
+  const escuro = modo === 'escuro' || (modo === 'sistema' && nativeTheme.shouldUseDarkColors);
+  return escuro ? '#0d1117' : '#f6f8fa';
+}
 /**
  * O app empacotado é servido por app://radar (e não file://): assim a origem é fixa e conhecida,
  * a API libera só ela no CORS e a CSP 'self' fica restrita aos arquivos do próprio app.
@@ -44,7 +58,7 @@ function criarJanela(): void {
     minWidth: 960,
     minHeight: 640,
     show: false,
-    backgroundColor: '#0d1117',
+    backgroundColor: corDeFundo(),
     title: 'Radar Invest',
     icon: icone(),
     autoHideMenuBar: true,
@@ -80,15 +94,13 @@ function criarJanela(): void {
   else void janela.loadURL(`${ORIGEM_APP}/index.html`);
 }
 
-function criarBandeja(): void {
-  bandeja = new Tray(icone().resize({ width: 16, height: 16 }));
-  bandeja.setToolTip('Radar Invest');
-  bandeja.setContextMenu(
+function montarMenuBandeja(): void {
+  bandeja?.setContextMenu(
     Menu.buildFromTemplate([
-      { label: 'Abrir Radar Invest', click: mostrar },
+      { label: txt().abrir, click: mostrar },
       { type: 'separator' },
       {
-        label: 'Sair',
+        label: txt().sair,
         click: () => {
           saindo = true;
           app.quit();
@@ -96,6 +108,12 @@ function criarBandeja(): void {
       },
     ]),
   );
+}
+
+function criarBandeja(): void {
+  bandeja = new Tray(icone().resize({ width: 16, height: 16 }));
+  bandeja.setToolTip('Radar Invest');
+  montarMenuBandeja();
   bandeja.on('click', mostrar);
 }
 
@@ -131,8 +149,9 @@ function registrarIpc(): void {
     });
 
   handle('config:ler', () => lerConfig());
-  handle('config:salvar', (parcial: Partial<ConfigLocal>) => {
+  handle('config:salvar', (parcial: unknown) => {
     const nova = salvarConfig(parcial);
+    montarMenuBandeja(); // idioma pode ter mudado
     if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: nova.iniciarComWindows, args: ['--oculto'] });
     return nova;
   });
@@ -167,7 +186,7 @@ function registrarIpc(): void {
   });
   handle('app:info', () => ({ versao: app.getVersion(), plataforma: process.platform, pastaDados: app.getPath('userData') }));
   handle('notificacao:teste', () => {
-    new Notification({ title: 'Radar Invest', body: 'As notificações estão funcionando.', icon: icone() }).show();
+    new Notification({ title: 'Radar Invest', body: txt().teste, icon: icone() }).show();
   });
 }
 

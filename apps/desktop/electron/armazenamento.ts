@@ -2,21 +2,7 @@
 import { app, safeStorage } from 'electron';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { validarServidor } from './servidor';
-
-export interface ConfigLocal {
-  servidor: string;
-  minimizarNaBandeja: boolean;
-  iniciarComWindows: boolean;
-  notificacoesNativas: boolean;
-}
-
-export const configPadrao: ConfigLocal = {
-  servidor: 'http://127.0.0.1:3333',
-  minimizarNaBandeja: true,
-  iniciarComWindows: false,
-  notificacoesNativas: true,
-};
+import { configPadrao, mesclarConfig, type ConfigLocal } from './configLocal';
 
 const pasta = () => app.getPath('userData');
 const arquivoConfig = () => path.join(pasta(), 'config.json');
@@ -24,16 +10,15 @@ const arquivoSessao = () => path.join(pasta(), 'sessao.bin');
 
 export function lerConfig(): ConfigLocal {
   try {
-    const salvo = JSON.parse(readFileSync(arquivoConfig(), 'utf8')) as Partial<ConfigLocal>;
-    return { ...configPadrao, ...salvo };
+    // Passa pelo mesmo filtro: um arquivo editado à mão não injeta valores inválidos
+    return mesclarConfig(configPadrao, JSON.parse(readFileSync(arquivoConfig(), 'utf8')));
   } catch {
     return { ...configPadrao };
   }
 }
 
-export function salvarConfig(parcial: Partial<ConfigLocal>): ConfigLocal {
-  const nova = { ...lerConfig(), ...parcial };
-  nova.servidor = validarServidor(nova.servidor);
+export function salvarConfig(parcial: unknown): ConfigLocal {
+  const nova = mesclarConfig(lerConfig(), parcial);
   mkdirSync(pasta(), { recursive: true });
   writeFileSync(arquivoConfig(), JSON.stringify(nova, null, 2), { mode: 0o600 });
   return nova;

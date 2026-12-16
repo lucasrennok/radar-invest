@@ -21,3 +21,22 @@ describe('validarServidor', () => {
     expect(() => validarServidor('não é url')).toThrow();
   });
 });
+
+import { configPadrao, mesclarConfig } from '../electron/configLocal';
+describe('config local', () => {
+  it('aceita só campos e valores conhecidos', () => {
+    const c = mesclarConfig(configPadrao, {
+      idioma: 'en',
+      modo: 'claro',
+      tema: 'aurora',
+      minimizarNaBandeja: false,
+      admin: true,
+      tema2: 'x',
+    });
+    expect(c).toMatchObject({ idioma: 'en', modo: 'claro', tema: 'aurora', minimizarNaBandeja: false });
+    expect(c).not.toHaveProperty('admin');
+    expect(mesclarConfig(configPadrao, { idioma: 'fr', modo: 'roxo', tema: '../x', minimizarNaBandeja: 'sim' })).toEqual(configPadrao);
+    expect(() => mesclarConfig(configPadrao, { servidor: 'http://site-qualquer.com' })).toThrow(/https/);
+    expect(mesclarConfig(configPadrao, null)).toEqual(configPadrao);
+  });
+});

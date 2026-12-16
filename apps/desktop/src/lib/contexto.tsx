@@ -1,5 +1,6 @@
-import { ApiError, RadarApi, type Tokens, type Usuario } from '@radar/shared';
+import { ApiError, definirIdiomaFormatacao, RadarApi, type Tokens, type Usuario } from '@radar/shared';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { aplicarAparencia } from './aparencia';
 import { ponte, type ConfigLocal } from './ponte';
 
 interface Estado {
@@ -23,6 +24,15 @@ export function ProvedorApp({ children }: { children: ReactNode }) {
   useEffect(() => {
     void ponte.config.ler().then(setConfig);
   }, []);
+
+  // Aparência e idioma acompanham a config local
+  const tema = config?.tema;
+  const modo = config?.modo;
+  useEffect(() => (tema && modo ? aplicarAparencia(tema, modo) : undefined), [tema, modo]);
+  if (config) {
+    definirIdiomaFormatacao(config.idioma);
+    document.documentElement.lang = config.idioma === 'en' ? 'en' : 'pt-BR';
+  }
 
   const api = useMemo(
     () =>
