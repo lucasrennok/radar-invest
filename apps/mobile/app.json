@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Radar Invest",
+    "slug": "radar-invest",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0d1117",
+    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#0d1117" },
+    "ios": {
+      "bundleIdentifier": "br.radarinvest.app",
+      "supportsTablet": true,
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "br.radarinvest.app",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#0d1117" },
+      "permissions": ["POST_NOTIFICATIONS"],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.CAMERA"],
+      "allowBackup": false
+    },
+    "plugins": [["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#4f9dff" }], "expo-secure-store"],
+    "extra": {
+      "apiUrl": "https://api.seudominio.com.br",
+      "eas": { "projectId": "COLOQUE_O_ID_DO_PROJETO_EAS_AQUI" }
+    }
+  }
+}
