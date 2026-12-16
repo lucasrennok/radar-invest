@@ -22,6 +22,7 @@ Rotas com 🔒 exigem `Authorization: Bearer <accessToken>`.
 | POST | `/me/password` 🔒 | `{ senhaAtual, novaSenha }`, derruba as outras sessões |
 | GET | `/me/sessions` 🔒 | sessões abertas |
 | GET | `/me/export` 🔒 | todos os dados (LGPD) |
+| DELETE | `/me/data` 🔒 | `{ senha }`, apaga favoritos, carteira, alertas, notificações e preferências; mantém a conta |
 | DELETE | `/me` 🔒 | `{ senha }`, apaga tudo |
 | POST | `/devices` 🔒 | `{ plataforma: android\|ios\|desktop, pushToken?, nome? }` |
 | DELETE | `/devices/:id` 🔒 | |
@@ -80,6 +81,10 @@ Códigos de fechamento: `4401` ticket inválido, `4001` sessão encerrada (logou
 | PATCH | `/admin/users/:id` `{ desativado?, papel? }` |
 | GET | `/admin/audit` |
 | POST | `/admin/cache/clear` |
+
+## Desenvolvimento
+
+`GET /openapi.json`: especificação OpenAPI gerada das rotas (desligada em produção; `OPENAPI_ENABLED=true` liga). Usada pela análise dinâmica.
 
 ## Saúde
 

@@ -69,18 +69,15 @@ Requisitos: Node 22.12+ e npm.
 
 ```bash
 npm install
-npm run build -w packages/shared
-
-# API com banco em memória e dados simulados (não precisa instalar Postgres)
-cp apps/api/.env.example apps/api/.env      # depois gere as chaves:
-npm run gen:key -w apps/api                 # cole JWT_SECRET e ENCRYPTION_KEY no .env
-npm run dev:api                              # http://localhost:3333/health
-
-# App desktop (em outro terminal)
-npm run dev:desktop
+npm run setup     # cria apps/api/.env com chaves novas e compila o shared
+npm run dev       # sobe a API (http://127.0.0.1:3333) e abre o app desktop
 ```
 
-Para dados reais, crie um token grátis em [brapi.dev](https://brapi.dev) e use `MARKET_PROVIDER=brapi` e `BRAPI_TOKEN=...`.
+Entre com a **conta de teste**: `teste@radar.dev` / `RadarTeste2026`. Ela é admin e já vem com favoritos, carteira, alertas e uma notificação; um alerta de VALE3 dispara em ~30 s para você ver a notificação chegando.
+
+- O banco fica em `apps/api/.dados` (PostgreSQL embutido): contas, favoritos, carteira e preferências continuam lá depois de fechar. Para zerar, apague essa pasta.
+- Os dados de mercado começam **simulados** (`MARKET_PROVIDER=mock`). Para dados reais, crie um token grátis em [brapi.dev](https://brapi.dev) e troque no `apps/api/.env`: `MARKET_PROVIDER=brapi` e `BRAPI_TOKEN=...`.
+- A conta de teste só existe em desenvolvimento (`DEMO_USER=true`); a API recusa essa opção em produção.
 
 Celular:
 
@@ -90,7 +87,7 @@ npm install
 npx expo start        # abra no Expo Go ou num emulador
 ```
 
-No emulador Android a API do seu PC fica em `http://10.0.2.2:3333`; no celular de verdade use o IP do PC na rede (`http://192.168.x.x:3333`) ou o domínio com HTTPS.
+No emulador Android a API do seu PC fica em `http://10.0.2.2:3333`; no celular na mesma rede Wi-Fi use o IP do PC (`http://192.168.x.x:3333`). Fora de casa (4G), use um túnel HTTPS ou o servidor de produção: veja [docs/deploy.md](docs/deploy.md#testar-o-celular-fora-da-sua-rede).
 
 ## Testes
 
@@ -102,8 +99,8 @@ npm test             # só os testes
 | Pacote | O que é testado |
 | --- | --- |
 | shared (41) | IR regressivo, IOF, renda fixa, juros compostos, projeção de FIIs, indicadores técnicos e fundamentalistas, sentimento, validações, cliente da API (refresh automático, refresh único em paralelo, rede caindo) |
-| api (45) | cadastro, login, bloqueio após 5 erros, limite por IP, rotação de refresh token e detecção de reuso, troca de senha derrubando sessões, CORS, cabeçalhos de segurança, isolamento entre usuários, cifra no banco, alertas disparando com cooldown, push, WebSocket de ponta a ponta, exportação e exclusão (LGPD), permissões de admin, carteira (preço médio, venda parcial, isolamento), resumo diário em dias úteis, limpeza de dados antigos, parsers da brapi, do Banco Central e de RSS |
-| desktop (4) | login → painel, calculadora, validação do servidor, leitura de números em formato brasileiro |
+| api (51) | cadastro, login, bloqueio após 5 erros, limite por IP, rotação de refresh token e detecção de reuso, troca de senha derrubando sessões, CORS, cabeçalhos de segurança, isolamento entre usuários, cifra no banco, alertas disparando com cooldown, push, WebSocket de ponta a ponta, exportação e exclusão (LGPD), permissões de admin, carteira (preço médio, venda parcial, isolamento), resumo diário em dias úteis, limpeza de dados antigos, apagar dados mantendo a conta, conta de teste, **fuzzing de todas as rotas** com entradas maliciosas, parsers da brapi, do Banco Central e de RSS |
+| desktop (5) | login → painel, carteira, calculadora, validação do servidor, leitura de números em formato brasileiro |
 
 Os testes da API sobem um PostgreSQL real em memória (PGlite), então valem como **testes de regressão** de ponta a ponta das rotas.
 
@@ -120,7 +117,8 @@ Ou pelo GitHub: **Actions → Desktop (.exe) → Run workflow**. Veja [docs/depl
 | Workflow | O que faz |
 | --- | --- |
 | CI | lint, formatação, tipos e testes |
-| Segurança | gitleaks, npm audit e CodeQL |
+| Segurança | gitleaks, npm audit e CodeQL (análise estática) |
+| DAST (ZAP) | sobe a API e ataca todas as rotas com o OWASP ZAP (análise dinâmica) |
 | Desktop (.exe) | gera o instalador NSIS e cria um Release em rascunho |
 | Mobile (EAS) | build Android/iOS na nuvem do Expo |
 | Deploy API | testes → backup → deploy por SSH com rollback automático |

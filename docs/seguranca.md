@@ -37,6 +37,21 @@
 - `allowBackup: false` no Android (os dados do app não vão para backup do Google).
 - Câmera e microfone bloqueados no manifesto.
 
+## Testes de segurança
+
+| Tipo | Onde | O que faz |
+| --- | --- | --- |
+| SAST (estática) | workflow **Segurança** (CodeQL, gitleaks, npm audit) | procura falhas no código, segredos no histórico e dependências vulneráveis |
+| DAST (dinâmica) | workflow **DAST (ZAP)** | sobe a API de verdade e o OWASP ZAP ataca todas as rotas do `/openapi.json` autenticado como a conta de teste; relatório nos artefatos |
+| Fuzzing | `apps/api/test/fuzz.test.ts` (roda no `npm test`) | manda SQL injection, XSS, path traversal, tipos errados, números gigantes e poluição de protótipo para **todas** as rotas e exige que nenhuma responda 500 nem vaze stack trace |
+| Regressão | demais testes da API | autenticação, isolamento entre usuários, cifra no banco, limites |
+
+Para rodar o ZAP no seu PC (com Docker Desktop), com a API rodando (`npm run dev:api`):
+
+```bash
+docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-api-scan.py -t http://host.docker.internal:3333/openapi.json -f openapi
+```
+
 ## Troca da chave de cifra
 
 ```bash

@@ -82,6 +82,18 @@ No primeiro uso, em **⚙️ Servidor** na tela de login, coloque `https://SEU_D
 
 > Push só funciona em celular de verdade com build próprio (APK/AAB). No Expo Go e no emulador o app funciona, mas sem push.
 
+## Testar o celular fora da sua rede
+
+O app do celular fala com a API pela internet, então ele funciona em qualquer lugar **desde que a API esteja acessível**:
+
+| Situação | Endereço no app (⚙️ Servidor) |
+| --- | --- |
+| Celular no mesmo Wi-Fi do PC | `http://192.168.x.x:3333` (IP do PC: `ipconfig`). Na primeira vez, o Windows pede para liberar o Node no firewall: libere em **redes privadas** |
+| Fora de casa, só para testar, sem servidor | túnel grátis da Cloudflare: `winget install Cloudflare.cloudflared` e depois `cloudflared tunnel --url http://127.0.0.1:3333`. Ele mostra um `https://xxxx.trycloudflare.com`: use esse endereço. Funciona enquanto o comando estiver aberto e o endereço muda a cada vez |
+| Definitivo | o servidor de produção (seções 1 e 2), com o seu domínio em HTTPS |
+
+O `npx expo start --tunnel` só leva o **código do app** até o celular; a API continua precisando de um dos caminhos acima.
+
 ## 6. Checklist antes de abrir para outras pessoas
 
 - [ ] `.env` com segredos gerados (nunca os de exemplo) e `chmod 600`
