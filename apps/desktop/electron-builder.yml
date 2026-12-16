@@ -1,0 +1,47 @@
+# Gera o instalador do Windows: npm run dist:win -w apps/desktop  (rode no Windows ou no GitHub Actions windows-latest)
+appId: br.radarinvest.desktop
+productName: Radar Invest
+executableName: RadarInvest
+copyright: Copyright © 2026 lucasrennok
+directories:
+  output: release
+  buildResources: build
+# React, Recharts e @radar/shared já vão empacotados pelo Vite: o app não precisa de node_modules
+files:
+  - dist/**
+  - dist-electron/**
+  - build/icon.png
+  - package.json
+  - '!**/*.map'
+asar: true
+npmRebuild: false
+# Endurecimento do binário do Electron (https://www.electronjs.org/docs/latest/tutorial/fuses)
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.png
+  artifactName: RadarInvest-Setup-${version}.${ext}
+  # Assinatura de código: defina CSC_LINK e CSC_KEY_PASSWORD (certificado .pfx) no ambiente de build.
+  # Sem certificado o instalador funciona, mas o Windows SmartScreen mostra o aviso de "editor desconhecido".
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Radar Invest
+  deleteAppDataOnUninstall: false
+linux:
+  target: [AppImage]
+  category: Finance
+mac:
+  target: [dmg]
+  category: public.app-category.finance

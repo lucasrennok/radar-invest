@@ -1,0 +1,54 @@
+// Tipos da ponte exposta pelo preload. Fora do Electron (testes, navegador) usa uma versão em memória.
+export interface ConfigLocal {
+  servidor: string;
+  minimizarNaBandeja: boolean;
+  iniciarComWindows: boolean;
+  notificacoesNativas: boolean;
+}
+
+export interface Ponte {
+  config: { ler(): Promise<ConfigLocal>; salvar(p: Partial<ConfigLocal>): Promise<ConfigLocal> };
+  sessao: { ler(): Promise<string | null>; salvar(d: string | null): Promise<void> };
+  tempoReal: {
+    conectar(url: string): Promise<void>;
+    desconectar(): Promise<void>;
+    aoReceber(fn: (e: { tipo: string; dados: unknown }) => void): () => void;
+    aoCair(fn: (codigo: number) => void): () => void;
+  };
+  aoNavegar(fn: (rota: string) => void): () => void;
+  limparDadosDoComputador(): Promise<void>;
+  limparCache(): Promise<boolean>;
+  info(): Promise<{ versao: string; plataforma: string; pastaDados: string }>;
+  testarNotificacao(): Promise<void>;
+}
+
+declare global {
+  interface Window {
+    radar?: Ponte;
+  }
+}
+
+function ponteEmMemoria(): Ponte {
+  let config: ConfigLocal = {
+    servidor: 'http://localhost:3333',
+    minimizarNaBandeja: true,
+    iniciarComWindows: false,
+    notificacoesNativas: true,
+  };
+  let sessao: string | null = null;
+  const nada = () => () => undefined;
+  return {
+    config: { ler: async () => config, salvar: async (p) => (config = { ...config, ...p }) },
+    sessao: { ler: async () => sessao, salvar: async (d) => void (sessao = d) },
+    tempoReal: { conectar: async () => undefined, desconectar: async () => undefined, aoReceber: nada, aoCair: nada },
+    aoNavegar: nada,
+    limparDadosDoComputador: async () => {
+      sessao = null;
+    },
+    limparCache: async () => true,
+    info: async () => ({ versao: 'dev', plataforma: 'web', pastaDados: '-' }),
+    testarNotificacao: async () => undefined,
+  };
+}
+
+export const ponte: Ponte = window.radar ?? ponteEmMemoria();

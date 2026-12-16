@@ -1,0 +1,591 @@
+:root {
+  --fundo: #0d1117;
+  --fundo-2: #161b22;
+  --fundo-3: #1f2630;
+  --linha: #2a313c;
+  --texto: #e6edf3;
+  --texto-2: #8b949e;
+  --destaque: #4f9dff;
+  --alta: #2fbf71;
+  --baixa: #f0524f;
+  --atencao: #e3b341;
+  --raio: 10px;
+  color-scheme: dark;
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 15px;
+  background: var(--fundo);
+  color: var(--texto);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 0.5rem;
+}
+h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+h3 {
+  font-size: 0.95rem;
+  margin: 1rem 0 0.5rem;
+}
+a {
+  color: var(--destaque);
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--fundo-3);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+}
+button {
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--destaque);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+button.primario {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: #fff;
+  font-weight: 600;
+}
+button.perigo {
+  border-color: var(--baixa);
+  color: var(--baixa);
+}
+button.ativo {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: #fff;
+}
+button.link {
+  background: none;
+  border: none;
+  color: var(--destaque);
+  padding: 0.2rem 0.4rem;
+}
+button.link.perigo {
+  color: var(--baixa);
+}
+input:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 1px;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  height: 100vh;
+}
+.menu {
+  background: var(--fundo-2);
+  border-right: 1px solid var(--linha);
+  padding: 1rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.menu .marca {
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 0.4rem 0.6rem 1rem;
+}
+.menu a {
+  color: var(--texto);
+  text-decoration: none;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+.menu a:hover {
+  background: var(--fundo-3);
+}
+.menu a.ativo {
+  background: var(--fundo-3);
+  color: var(--destaque);
+  font-weight: 600;
+}
+.contador {
+  background: var(--baixa);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  padding: 0 0.45rem;
+}
+main {
+  overflow-y: auto;
+}
+.pagina {
+  padding: 1.5rem 2rem 3rem;
+  max-width: 1300px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.acoes,
+.linha {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.linha.fim {
+  justify-content: flex-end;
+}
+.coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.grade-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.grade-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.8rem;
+}
+.grade-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.8rem;
+  margin: 0.6rem 0;
+}
+
+.cartao {
+  background: var(--fundo-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  padding: 1rem 1.2rem;
+}
+.cartao > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.8rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.cartao > header .acoes button {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.85rem;
+}
+.cartao.mini {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.8rem 1rem;
+}
+.cartao.mini strong {
+  font-size: 1.2rem;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tabela th {
+  text-align: left;
+  color: var(--texto-2);
+  font-weight: 500;
+  font-size: 0.85rem;
+  padding: 0.4rem;
+  border-bottom: 1px solid var(--linha);
+}
+.tabela td {
+  padding: 0.55rem 0.4rem;
+  border-bottom: 1px solid var(--linha);
+}
+.tabela tr:last-child td {
+  border-bottom: none;
+}
+.tabela .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.tabela tr.apagado {
+  opacity: 0.5;
+}
+.tabela tr.vencedor td {
+  background: rgba(47, 191, 113, 0.08);
+}
+.clicavel {
+  cursor: pointer;
+}
+tr.clicavel:hover td,
+td.clicavel:hover {
+  background: var(--fundo-3);
+}
+
+.alta {
+  color: var(--alta);
+}
+.baixa {
+  color: var(--baixa);
+}
+.atencao {
+  color: var(--atencao);
+}
+.neutro,
+.secundario {
+  color: var(--texto-2);
+}
+.secundario {
+  font-size: 0.88rem;
+}
+.destaque,
+.cor-destaque {
+  color: var(--destaque);
+  font-weight: 600;
+}
+.erro {
+  color: var(--baixa);
+}
+.sucesso {
+  color: var(--alta);
+}
+.aviso {
+  color: var(--texto-2);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--linha);
+  padding-top: 0.8rem;
+}
+.etiqueta {
+  display: inline-block;
+  background: var(--fundo-3);
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+  font-size: 0.75rem;
+  margin: 0 0.2rem;
+  color: var(--texto-2);
+  cursor: default;
+}
+button.etiqueta,
+span.etiqueta[onclick] {
+  cursor: pointer;
+}
+.estado {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--texto-2);
+}
+.tela-cheia {
+  height: 100vh;
+  display: grid;
+  place-items: center;
+}
+.preco-grande {
+  font-size: 1.8rem;
+  font-weight: 700;
+  display: flex;
+  gap: 0.8rem;
+  align-items: baseline;
+}
+.preco-grande span {
+  font-size: 1.1rem;
+}
+.legenda {
+  font-size: 0.8rem;
+  margin: 0.3rem 0 0;
+  display: flex;
+  gap: 1rem;
+}
+
+.metricas {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.45rem 1rem;
+  margin: 0;
+}
+.metricas dt {
+  color: var(--texto-2);
+}
+.metricas dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.metricas.grande {
+  grid-template-columns: 1fr;
+}
+.metricas .par {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--linha);
+  padding: 0.35rem 0;
+}
+.metricas.grande dd {
+  font-size: 1.05rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.6rem;
+}
+.campo > span {
+  font-size: 0.85rem;
+  color: var(--texto-2);
+}
+.campo small {
+  color: var(--texto-2);
+  font-size: 0.78rem;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+  cursor: pointer;
+}
+.check input {
+  width: auto;
+}
+.linha-form {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.linha-form .campo {
+  margin: 0;
+}
+.abas {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.busca {
+  position: relative;
+  min-width: 320px;
+}
+.busca input {
+  width: 100%;
+}
+.sugestoes {
+  position: absolute;
+  top: 105%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  list-style: none;
+  margin: 0;
+  padding: 0.3rem;
+  background: var(--fundo-2);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.sugestoes button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.sugestoes button:hover {
+  background: var(--fundo-3);
+}
+.sugestoes span {
+  color: var(--texto-2);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sugestoes em {
+  font-size: 0.7rem;
+  color: var(--texto-2);
+  font-style: normal;
+}
+
+.noticias {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.noticias a {
+  color: var(--texto);
+  text-decoration: none;
+}
+.noticias a:hover {
+  color: var(--destaque);
+}
+.sentimento {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  margin-right: 0.5rem;
+  background: var(--texto-2);
+}
+.sentimento.positivo {
+  background: var(--alta);
+}
+.sentimento.negativo {
+  background: var(--baixa);
+}
+.termometro {
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--fundo-3);
+  margin-bottom: 0.6rem;
+}
+.alta-fundo {
+  background: var(--alta);
+}
+.baixa-fundo {
+  background: var(--baixa);
+}
+.neutro-fundo {
+  background: var(--texto-2);
+}
+.nuvem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.nuvem .etiqueta {
+  color: var(--texto);
+}
+
+.lista-notificacoes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.lista-notificacoes li {
+  padding: 0.7rem 0.4rem;
+  border-bottom: 1px solid var(--linha);
+  cursor: pointer;
+  border-left: 3px solid var(--destaque);
+  padding-left: 0.8rem;
+}
+.lista-notificacoes li.lida {
+  border-left-color: transparent;
+  opacity: 0.7;
+}
+.lista-notificacoes p {
+  margin: 0.2rem 0;
+}
+.sessoes {
+  padding-left: 1.1rem;
+  margin: 0 0 0.8rem;
+}
+
+.tela-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 30% 20%, #15233a, var(--fundo) 60%);
+}
+.login {
+  width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 2rem;
+}
+.login .subtitulo {
+  color: var(--texto-2);
+  margin: 0 0 1rem;
+}
+.login .links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.6rem;
+}
+
+.toast {
+  position: fixed;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  background: var(--fundo-2);
+  border: 1px solid var(--destaque);
+  border-radius: var(--raio);
+  padding: 0.8rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  max-width: 360px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+.fundo-dialogo {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+}
+.dialogo {
+  width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.voltar {
+  align-self: flex-start;
+}
+.admin-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.8rem;
+}
+.barra-alocacao {
+  display: flex;
+  height: 18px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--fundo-3);
+  margin-bottom: 0.6rem;
+}
+.bolinha {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  margin-right: 0.2rem;
+}
