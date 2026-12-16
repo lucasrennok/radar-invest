@@ -159,19 +159,25 @@ export function Configuracoes() {
 
         <Cartao titulo="🧹 Dados deste computador">
           <p className="secundario">
-            O cache guarda cotações e telas já abertas. Limpar os dados apaga a sessão salva, as configurações locais e o cache, e reinicia
-            o app.
+            O cache guarda cotações e telas já abertas. "Restaurar o app" volta ao padrão de fábrica: sai da conta, apaga a sessão salva, as
+            configurações locais e o cache, e reinicia. Seus dados no servidor continuam lá.
           </p>
           <div className="linha">
             <button onClick={() => executar(() => ponte.limparCache(), 'Cache limpo.')}>Limpar cache</button>
             <button
               className="perigo"
-              onClick={() =>
-                window.confirm('Apagar sessão, configurações e cache deste computador? O app vai reiniciar.') &&
-                void ponte.limparDadosDoComputador()
-              }
+              onClick={async () => {
+                if (
+                  !window.confirm(
+                    'Restaurar o app ao padrão? Sai da conta e apaga sessão, configurações e cache deste computador. O app vai reiniciar.',
+                  )
+                )
+                  return;
+                await sair().catch(() => undefined); // invalida o login no servidor também
+                await ponte.limparDadosDoComputador();
+              }}
             >
-              Apagar dados e configurações do PC
+              Restaurar o app (padrão de fábrica)
             </button>
           </div>
         </Cartao>
@@ -191,6 +197,26 @@ export function Configuracoes() {
             }
           >
             Exportar meus dados (JSON)
+          </button>
+          <button
+            className="perigo"
+            onClick={async () => {
+              const senha = await pedirTexto({
+                titulo: 'Apagar meus dados',
+                mensagem:
+                  'Apaga favoritos, carteira, alertas, notificações e preferências no servidor. A conta e o login continuam. Não tem volta: exporte antes se quiser guardar. Digite sua senha.',
+                senha: true,
+                confirmar: 'Apagar dados',
+                perigo: true,
+              });
+              if (senha)
+                void executar(async () => {
+                  await api.apagarMeusDados(senha);
+                  await recarregarUsuario();
+                }, 'Seus dados foram apagados. A conta continua ativa.');
+            }}
+          >
+            Apagar meus dados (manter conta)
           </button>
           <button
             className="perigo"

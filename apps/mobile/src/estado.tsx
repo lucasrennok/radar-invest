@@ -99,6 +99,7 @@ export function ProvedorEstado({ children }: { children: ReactNode }) {
       setServidor(limpo);
     },
     apagarDadosLocais: async () => {
+      await api.sair().catch(() => undefined); // invalida o login no servidor também
       await SecureStore.deleteItemAsync(CHAVE_TOKENS);
       await SecureStore.deleteItemAsync(CHAVE_SERVIDOR);
       setUsuario(null);

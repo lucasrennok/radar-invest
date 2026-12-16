@@ -95,15 +95,43 @@ export function Ajustes() {
           }
         />
         <Botao
-          titulo="Apagar dados deste celular"
+          titulo="Restaurar o app (padrão de fábrica)"
           onPress={() =>
-            Alert.alert('Apagar dados locais?', 'Remove a sessão e o servidor salvos neste celular.', [
-              { text: 'Cancelar', style: 'cancel' },
-              { text: 'Apagar', style: 'destructive', onPress: () => void apagarDadosLocais() },
-            ])
+            Alert.alert(
+              'Restaurar o app?',
+              'Sai da conta e apaga a sessão e o servidor salvos neste celular. Seus dados no servidor continuam.',
+              [
+                { text: 'Cancelar', style: 'cancel' },
+                { text: 'Apagar', style: 'destructive', onPress: () => void apagarDadosLocais() },
+              ],
+            )
           }
         />
-        <Entrada rotulo="Senha (para excluir a conta)" value={senha} onChangeText={setSenha} secureTextEntry />
+        <Entrada rotulo="Senha (para apagar dados ou excluir a conta)" value={senha} onChangeText={setSenha} secureTextEntry />
+        <Botao
+          titulo="Apagar meus dados (manter conta)"
+          tipo="perigo"
+          desativado={!senha}
+          onPress={() =>
+            Alert.alert(
+              'Apagar seus dados?',
+              'Apaga favoritos, carteira, alertas, notificações e preferências. A conta continua. Não tem volta.',
+              [
+                { text: 'Cancelar', style: 'cancel' },
+                {
+                  text: 'Apagar',
+                  style: 'destructive',
+                  onPress: () =>
+                    void executar(async () => {
+                      await api.apagarMeusDados(senha);
+                      setSenha('');
+                      await recarregarUsuario();
+                    }, 'Dados apagados. A conta continua ativa.'),
+                },
+              ],
+            )
+          }
+        />
         <Botao
           titulo="Excluir minha conta"
           tipo="perigo"
