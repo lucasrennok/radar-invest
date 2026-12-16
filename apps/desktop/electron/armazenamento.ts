@@ -12,7 +12,7 @@ export interface ConfigLocal {
 }
 
 export const configPadrao: ConfigLocal = {
-  servidor: 'http://localhost:3333',
+  servidor: 'http://127.0.0.1:3333',
   minimizarNaBandeja: true,
   iniciarComWindows: false,
   notificacoesNativas: true,

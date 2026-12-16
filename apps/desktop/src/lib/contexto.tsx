@@ -27,7 +27,7 @@ export function ProvedorApp({ children }: { children: ReactNode }) {
   const api = useMemo(
     () =>
       new RadarApi({
-        baseUrl: config?.servidor ?? 'http://localhost:3333',
+        baseUrl: config?.servidor ?? 'http://127.0.0.1:3333',
         lerTokens: async () => {
           const bruto = await ponte.sessao.ler();
           return bruto ? (JSON.parse(bruto) as Tokens) : null;
