@@ -14,18 +14,8 @@ import { Favoritos } from './paginas/Favoritos';
 import { Noticias } from './paginas/Noticias';
 import { Notificacoes } from './paginas/Notificacoes';
 import { Painel } from './paginas/Painel';
+import { Shell } from './componentes/Shell';
 import { useT } from './i18n';
-
-const MENU: [string, string][] = [
-  ['/', '🏠 Painel'],
-  ['/carteira', '💼 Carteira'],
-  ['/favoritos', '⭐ Favoritos'],
-  ['/alertas', '🔔 Alertas'],
-  ['/calculadoras', '🧮 Calculadoras'],
-  ['/noticias', '📰 Notícias'],
-  ['/notificacoes', '✉️ Notificações'],
-  ['/configuracoes', '⚙️ Configurações'],
-];
 
 export function App() {
   const t = useT();
@@ -70,28 +60,16 @@ export function App() {
   else pagina = <Painel />;
 
   return (
-    <div className="app">
-      <nav className="menu">
-        <div className="marca">{t('📡 Radar Invest')}</div>
-        {MENU.map(([r, nome]) => (
-          <a key={r} href={`#${r}`} className={caminho === r ? 'ativo' : ''}>
-            {t(nome)}
-            {r === '/notificacoes' && naoLidas > 0 && <span className="contador">{naoLidas > 99 ? '99+' : naoLidas}</span>}
-          </a>
-        ))}
-        {usuario.papel === 'admin' && (
-          <a href="#/admin" className={caminho === '/admin' ? 'ativo' : ''}>
-            {t('🛡️ Administração')}
-          </a>
-        )}
-      </nav>
-      <main>{pagina}</main>
+    <>
+      <Shell caminho={caminho} naoLidas={naoLidas}>
+        {pagina}
+      </Shell>
       {toast && (
         <div className="toast" role="status" onClick={() => setToast(null)}>
           <strong>{toast.titulo}</strong>
           <span>{toast.corpo}</span>
         </div>
       )}
-    </div>
+    </>
   );
 }
