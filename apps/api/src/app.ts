@@ -18,6 +18,7 @@ import type { FonteIndicadores, FonteMercado } from './market/provider.js';
 import { ServicoMercado } from './market/servico.js';
 import { ServicoNoticias } from './news/noticias.js';
 import { HubTempoReal } from './notifications/hub.js';
+import { conectarRedis, type ConexaoRedis } from './lib/redis.js';
 import { EnviadorExpo, type EnviadorPush } from './notifications/push.js';
 import { ServicoNotificacoes } from './notifications/servico.js';
 import { VerificadorAlertas } from './jobs/alertas.js';
@@ -47,6 +48,8 @@ export interface Dependencias {
   fonteIndicadores?: FonteIndicadores;
   push?: EnviadorPush;
   fetcher?: typeof fetch;
+  /** Conexão Redis já aberta (testes). Sem ela, abre uma se REDIS_URL estiver definido. */
+  redis?: ConexaoRedis;
 }
 
 export interface App {
@@ -54,6 +57,7 @@ export interface App {
   ctx: Contexto;
   alertas: VerificadorAlertas;
   rotinas: Rotinas;
+  redis?: ConexaoRedis;
 }
 
 export async function criarApp(deps: Dependencias): Promise<App> {
@@ -87,7 +91,9 @@ export async function criarApp(deps: Dependencias): Promise<App> {
     deps.fonteMercado ?? (config.MARKET_PROVIDER === 'mock' ? simulada : new FonteBrapi(config.BRAPI_TOKEN, deps.fetcher));
   const fonteIndicadores = deps.fonteIndicadores ?? (config.MARKET_PROVIDER === 'mock' ? simulada : new FonteBcb(deps.fetcher));
   const cifra = new Cifra(config.ENCRYPTION_KEY, config.ENCRYPTION_KEY_PREVIOUS);
-  const hub = new HubTempoReal();
+  const redis = deps.redis ?? (config.REDIS_URL ? conectarRedis(config.REDIS_URL) : undefined);
+  const hub = new HubTempoReal(redis);
+  await hub.iniciar();
   const ctx: Contexto = {
     config,
     db: banco.db,
@@ -113,7 +119,13 @@ export async function criarApp(deps: Dependencias): Promise<App> {
   const origens = lista(config.CORS_ORIGINS);
   // Só o app desktop (app://radar) precisa de CORS; o celular não usa. Acrescente origens se fizer um painel web.
   await app.register(cors, { origin: origens.length ? origens : false, credentials: false });
-  await app.register(rateLimit, { max: config.RATE_LIMIT, timeWindow: '1 minute', keyGenerator: (req) => req.ip });
+  await app.register(rateLimit, {
+    max: config.RATE_LIMIT,
+    timeWindow: '1 minute',
+    keyGenerator: (req) => req.ip,
+    // Com Redis o limite vale somando todas as instâncias; sem ele, é por instância.
+    ...(redis ? { redis: redis.cmd, nameSpace: 'radar:limite:', skipOnError: false } : {}),
+  });
   await app.register(websocket, { options: { maxPayload: 4096 } });
 
   const openapi = config.OPENAPI_ENABLED ? ['true', '1'].includes(config.OPENAPI_ENABLED) : config.NODE_ENV !== 'production';
@@ -148,7 +160,13 @@ export async function criarApp(deps: Dependencias): Promise<App> {
   app.get('/health', async (_req, reply) => {
     try {
       await ctx.ping();
-      return { status: 'ok', banco: 'ok', fonte: ctx.mercado.nomeFonte, versao: process.env.npm_package_version ?? '0.1.0' };
+      return {
+        status: 'ok',
+        banco: 'ok',
+        fonte: ctx.mercado.nomeFonte,
+        versao: process.env.npm_package_version ?? '0.1.0',
+        contato: config.CONTATO_PRIVACIDADE || null,
+      };
     } catch {
       return reply.code(503).send({ status: 'erro', banco: 'falhou' });
     }
@@ -160,5 +178,5 @@ export async function criarApp(deps: Dependencias): Promise<App> {
     await app.register(async (escopo) => rotas(escopo, ctx));
   }
 
-  return { app, ctx, alertas, rotinas };
+  return { app, ctx, alertas, rotinas, redis };
 }

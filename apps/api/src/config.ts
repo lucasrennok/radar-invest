@@ -10,6 +10,12 @@ const esquema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3333),
   HOST: z.string().default('0.0.0.0'),
   DATABASE_URL: z.string().default(''),
+  /** Banco gerenciado (Neon, Supabase, RDS...): "true" exige TLS com certificado válido; "no-verify" aceita certificado próprio. */
+  DATABASE_SSL: z.enum(['false', 'true', 'no-verify']).default('false'),
+  /** Conexões abertas por instância. Some instâncias × pool e mantenha abaixo do limite do seu plano. */
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(200).default(10),
+  /** Opcional. Com Redis, várias instâncias da API dividem tickets, limite de requisições, WebSocket e jobs. */
+  REDIS_URL: z.string().default(''),
   /** Sem DATABASE_URL (só fora de produção): pasta do banco embutido. "memoria" = não grava em disco. */
   LOCAL_DATA_DIR: z.string().default('.dados'),
   /** Cria a conta de teste com dados de exemplo ao subir. Nunca em produção. */
@@ -39,6 +45,8 @@ const esquema = z.object({
   /** Requisições por minuto, por IP, no resto da API. */
   RATE_LIMIT: z.coerce.number().int().min(10).max(100000).default(120),
   TRUST_PROXY: booleano.default(false),
+  /** Contato do operador mostrado na Política de privacidade e nos Termos (e-mail ou site). */
+  CONTATO_PRIVACIDADE: z.string().max(200).default(''),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

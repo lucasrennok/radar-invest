@@ -17,8 +17,15 @@ export interface ConexaoBanco {
 }
 
 /** Postgres de verdade (produção e desenvolvimento). */
-export function conectarPostgres(url: string): ConexaoBanco {
-  const pool = new pg.Pool({ connectionString: url, max: 10, idleTimeoutMillis: 30000 });
+export function conectarPostgres(url: string, opcoes: { ssl?: 'false' | 'true' | 'no-verify'; max?: number } = {}): ConexaoBanco {
+  const ssl = opcoes.ssl === 'true' ? { rejectUnauthorized: true } : opcoes.ssl === 'no-verify' ? { rejectUnauthorized: false } : undefined;
+  const pool = new pg.Pool({
+    connectionString: url,
+    max: opcoes.max ?? 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10_000,
+    ssl,
+  });
   const db = drizzlePg(pool, { schema });
   return {
     db,

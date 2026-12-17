@@ -176,8 +176,8 @@ describe('notificações e alertas disparando', () => {
   it('o ticket do WebSocket é de uso único', async () => {
     const u = await t.novoUsuario();
     const { ticket } = (await t.app.inject({ method: 'POST', url: '/ws/ticket', headers: u.auth })).json();
-    expect(t.ctx.hub.usarTicket(ticket)).toBe(u.id);
-    expect(t.ctx.hub.usarTicket(ticket)).toBeNull();
+    expect(await t.ctx.hub.usarTicket(ticket)).toBe(u.id);
+    expect(await t.ctx.hub.usarTicket(ticket)).toBeNull();
   });
 });
 
