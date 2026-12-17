@@ -7,6 +7,7 @@ import { Botao, Cartao, Entrada } from '../ui';
 import { useAparencia } from '../aparencia';
 import { useT } from '../i18n';
 import { AparenciaCartao } from './AparenciaCartao';
+import { abrirDocumentoLegal } from '../legal';
 
 export function Ajustes() {
   const t = useT();
@@ -158,6 +159,14 @@ export function Ajustes() {
             ])
           }
         />
+        <View style={[e.linha, { justifyContent: 'center', gap: 16 }]}>
+          <Text style={{ color: cores.destaque }} onPress={() => abrirDocumentoLegal('termos', aparencia.idioma)}>
+            {t('Termos de uso')}
+          </Text>
+          <Text style={{ color: cores.destaque }} onPress={() => abrirDocumentoLegal('privacidade', aparencia.idioma)}>
+            {t('Política de privacidade')}
+          </Text>
+        </View>
       </Cartao>
     </ScrollView>
   );

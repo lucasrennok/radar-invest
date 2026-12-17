@@ -133,4 +133,10 @@ export const en: Record<string, string> = {
   '📱 Sistema': '📱 System',
   'Alerta criado: abaixo de {valor}.': 'Alert created: below {valor}.',
   'Alerta criado: acima de {valor}.': 'Alert created: above {valor}.',
+  'Para criar a conta, aceite os Termos de uso e a Política de privacidade.':
+    'To create your account, accept the Terms of Use and the Privacy Policy.',
+  'Li e aceito os': 'I have read and accept the',
+  'e a': 'and the',
+  'Termos de uso': 'Terms of Use',
+  'Política de privacidade': 'Privacy Policy',
 };
