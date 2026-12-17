@@ -12,7 +12,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.electron.json --noEmit",
     "test": "vitest run",
     "dist:win": "npm run build && electron-builder --win nsis --publish never",
-    "dist:dir": "npm run build && electron-builder --dir --publish never"
+    "dist:dir": "npm run build && electron-builder --dir --publish never",
+    "dev:web": "vite --open",
+    "build:web": "tsc -p tsconfig.json --noEmit && vite build --outDir dist-web"
   },
   "devDependencies": {
     "@radar/shared": "*",

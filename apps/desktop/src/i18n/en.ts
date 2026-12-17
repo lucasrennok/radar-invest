@@ -1,5 +1,38 @@
 // Tradução para inglês. Chave = texto em português usado no código. Texto sem tradução aparece em português.
 export const en: Record<string, string> = {
+  // Login v2 e documentos legais
+  'o administrador desta instalação': 'the administrator of this installation',
+  Fechar: 'Close',
+  'Política de privacidade': 'Privacy Policy',
+  'Termos de uso': 'Terms of Use',
+  Privacidade: 'Privacy',
+  'Para criar a conta, aceite os Termos de uso e a Política de privacidade.':
+    'To create an account, accept the Terms of Use and the Privacy Policy.',
+  'Seus investimentos em um só radar.': 'All your investments on one radar.',
+  'Acompanhe carteira, favoritos e alertas, com métricas e notícias que importam. Só análise: o app nunca negocia por você.':
+    'Track your portfolio, watchlist and alerts with the metrics and news that matter. Analysis only: the app never trades for you.',
+  'Alerta disparado': 'Alert triggered',
+  'Bem-vindo de volta': 'Welcome back',
+  'Crie sua conta': 'Create your account',
+  'Entre para ver sua carteira e seus alertas.': 'Sign in to see your portfolio and alerts.',
+  'Leva menos de um minuto.': 'It takes less than a minute.',
+  'Como quer ser chamado': 'What should we call you',
+  'Esconder senha': 'Hide password',
+  'Mostrar senha': 'Show password',
+  'Li e aceito os': 'I have read and accept the',
+  'e a': 'and the',
+  'Carteira completa': 'Complete portfolio',
+  'Resultado por ativo, alocação e renda mensal estimada.': 'Returns per asset, allocation and estimated monthly income.',
+  'Alertas de preço': 'Price alerts',
+  'Aviso de quedas e altas no computador e no celular.': 'Drop and rise alerts on your computer and phone.',
+  'Indicadores técnicos, fundamentos e notícias.': 'Technical indicators, fundamentals and news.',
+  'Seus dados protegidos': 'Your data, protected',
+  'Senha com Argon2, notas cifradas e exclusão quando quiser.': 'Argon2 passwords, encrypted notes and deletion whenever you want.',
+
+  'Sair deste navegador': 'Sign out of this browser',
+  'Mostrar aviso do navegador (com a aba em segundo plano)': 'Show browser notification (when the tab is in the background)',
+  'Dados deste navegador': 'Data in this browser',
+
   // Layout v2
   'Análise do ativo': 'Asset analysis',
   'Menu principal': 'Main menu',
@@ -144,7 +177,6 @@ export const en: Record<string, string> = {
   'Fica cifrada no servidor. Deixe vazio para apagar.': 'Stored encrypted on the server. Leave empty to delete.',
 
   // Alertas
-  'Alertas de preço': 'Price alerts',
   'Você recebe a notificação no desktop e no celular, porque estão na mesma conta.':
     'You get the notification on desktop and on your phone, since they share the same account.',
   'Novo alerta': 'New alert',

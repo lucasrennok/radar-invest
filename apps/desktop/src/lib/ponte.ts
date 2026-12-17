@@ -1,4 +1,5 @@
-// Tipos da ponte exposta pelo preload. Fora do Electron (testes, navegador) usa uma versão em memória.
+// Ponte entre a tela e o sistema. No Electron vem do preload; no navegador, de ponteWeb (localStorage, WebSocket, Notification).
+import { ponteWeb } from './ponteWeb';
 export interface ConfigLocal {
   servidor: string;
   minimizarNaBandeja: boolean;
@@ -57,4 +58,7 @@ function ponteEmMemoria(): Ponte {
   };
 }
 
-export const ponte: Ponte = window.radar ?? ponteEmMemoria();
+/** 'desktop' no app Electron, 'web' no navegador. */
+export const ambiente: 'desktop' | 'web' = window.radar ? 'desktop' : 'web';
+
+export const ponte: Ponte = window.radar ?? (typeof localStorage !== 'undefined' ? ponteWeb() : ponteEmMemoria());

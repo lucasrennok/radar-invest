@@ -21,6 +21,14 @@ for (const arq of arquivos(src).filter((a) => !a.includes(`${path.sep}i18n${path
 
 /** Textos que vêm de constantes e são traduzidos na hora de mostrar (t(variavel)). */
 const constantes = [
+  'Carteira completa',
+  'Resultado por ativo, alocação e renda mensal estimada.',
+  'Alertas de preço',
+  'Aviso de quedas e altas no computador e no celular.',
+  'Análise do ativo',
+  'Indicadores técnicos, fundamentos e notícias.',
+  'Seus dados protegidos',
+  'Senha com Argon2, notas cifradas e exclusão quando quiser.',
   'Pregão aberto · fecha às 18h',
   'Pregão fechado · abre às 10h em dia útil',
   'Alertas de preço',

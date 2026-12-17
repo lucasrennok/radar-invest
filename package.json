@@ -2,7 +2,7 @@
   "name": "radar-invest",
   "version": "0.1.0",
   "private": true,
-  "description": "Plataforma de métricas de investimentos (ações, FIIs, renda fixa) com app desktop e mobile, alertas e notícias.",
+  "description": "Plataforma de m\u00e9tricas de investimentos (a\u00e7\u00f5es, FIIs, renda fixa) com app desktop e mobile, alertas e not\u00edcias.",
   "workspaces": [
     "packages/shared",
     "apps/api",
@@ -23,7 +23,9 @@
     "dev:desktop": "npm run dev -w apps/desktop",
     "prepare": "husky || true",
     "setup": "node scripts/setup.mjs",
-    "dev": "concurrently -k -n api,app -c blue,green \"npm run dev:api\" \"npm run dev:desktop\""
+    "dev": "concurrently -k -n api,app -c blue,green \"npm run dev:api\" \"npm run dev:desktop\"",
+    "dev:web": "concurrently -k -n api,web -c blue,magenta \"npm run dev:api\" \"npm run dev:web -w apps/desktop\"",
+    "build:web": "npm run build -w packages/shared && npm run build:web -w apps/desktop"
   },
   "license": "UNLICENSED",
   "devDependencies": {
