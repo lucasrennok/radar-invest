@@ -29,7 +29,8 @@ services:
     env_file: .env
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgres://radar:${POSTGRES_PASSWORD}@db:5432/radar
+      # Banco gerenciado (Neon, Supabase...): defina DATABASE_URL no .env e ele substitui o Postgres local
+      DATABASE_URL: ${DATABASE_URL:-postgres://radar:${POSTGRES_PASSWORD}@db:5432/radar}
       TRUST_PROXY: 'true'
     depends_on:
       db:
@@ -44,16 +45,35 @@ services:
     networks: [interna]
 
   caddy:
-    image: caddy:2-alpine
+    # Site (versão web) + HTTPS + proxy da API
+    build:
+      context: .
+      dockerfile: apps/desktop/Dockerfile.web
+    image: radar-web:${VERSAO:-latest}
     restart: unless-stopped
     ports: ['80:80', '443:443', '443:443/udp']
     environment:
       DOMINIO: '${DOMINIO:?defina DOMINIO no .env, ex. api.seudominio.com.br}'
     volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - dados-caddy:/data
       - config-caddy:/config
     depends_on: [api]
+    networks: [interna]
+
+  redis:
+    # Só sobe com: docker compose --profile escala up -d   (veja docs/escalar.md)
+    image: redis:7-alpine
+    profiles: [escala]
+    restart: unless-stopped
+    command: ['redis-server', '--save', '', '--appendonly', 'no', '--maxmemory', '64mb', '--maxmemory-policy', 'noeviction']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    read_only: true
+    security_opt: ['no-new-privileges:true']
+    # sem "ports": só a API enxerga
     networks: [interna]
 
   backup:
