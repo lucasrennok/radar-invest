@@ -19,7 +19,12 @@ export const cadastroSchema = z.object({
   nome: z.string().trim().min(2).max(80),
   email: emailSchema,
   senha: senhaSchema,
+  /** Aceite dos Termos de uso e da Política de privacidade (registrado na auditoria com a versão). */
+  aceiteTermos: z.boolean().optional(),
 });
+
+/** Versão vigente dos documentos legais (data da última atualização). */
+export const VERSAO_DOCUMENTOS_LEGAIS = '2026-12-16';
 
 export const loginSchema = z.object({
   email: emailSchema,

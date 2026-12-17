@@ -174,3 +174,21 @@ describe('OpenAPI (usado pela análise dinâmica)', () => {
     expect(caminhos).toEqual(expect.arrayContaining(['/auth/login', '/portfolio', '/favorites/{id}', '/market/quotes']));
   });
 });
+
+describe('documentos legais', () => {
+  it('registra o aceite dos termos com a versão e mostra o contato do operador', async () => {
+    const { auditoria } = await import('../src/db/schema.js');
+    const { eq } = await import('drizzle-orm');
+    const comContato = await montar({ CONTATO_PRIVACIDADE: 'privacidade@exemplo.com' });
+    const r = await comContato.app.inject({
+      method: 'POST',
+      url: '/auth/register',
+      payload: { nome: 'Ana Lima', email: 'ana@exemplo.com', senha: 'senhaForte123', aceiteTermos: true },
+    });
+    expect(r.statusCode).toBe(201);
+    const [ev] = await comContato.ctx.db.select().from(auditoria).where(eq(auditoria.acao, 'cadastro'));
+    expect(JSON.stringify(ev!.detalhes)).toContain('2026-12-16');
+    expect((await comContato.app.inject({ method: 'GET', url: '/health' })).json().contato).toBe('privacidade@exemplo.com');
+    await comContato.fechar();
+  });
+});

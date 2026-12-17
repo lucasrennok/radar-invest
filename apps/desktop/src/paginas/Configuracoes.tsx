@@ -1,3 +1,5 @@
+import { FileText } from 'lucide-react';
+import { DocumentoLegal, type TipoDocumento } from '../componentes/Legal';
 import { formatarData } from '@radar/shared';
 import { useState } from 'react';
 import { Aparencia } from '../componentes/Aparencia';
@@ -5,13 +7,14 @@ import { usePedirTexto } from '../componentes/Dialogo';
 import { Campo, Cartao } from '../componentes/ui';
 import { useApp } from '../lib/contexto';
 import { useCarregar } from '../lib/hooks';
-import { ponte } from '../lib/ponte';
+import { ambiente, ponte } from '../lib/ponte';
 import { useT } from '../i18n';
 
 export function Configuracoes() {
   const t = useT();
   const { api, usuario, config, salvarConfig, sair, recarregarUsuario } = useApp();
   const pedirTexto = usePedirTexto();
+  const [documento, setDocumento] = useState<TipoDocumento | null>(null);
   const info = useCarregar(() => ponte.info(), []);
   const sessoes = useCarregar(() => api.sessoes(), [api]);
   const [servidor, setServidor] = useState(config.servidor);
@@ -54,7 +57,7 @@ export function Configuracoes() {
           <p className="secundario">
             {t('Conta criada em')} {usuario && formatarData(usuario.criadoEm)}
           </p>
-          <button onClick={sair}>{t('Sair deste computador')}</button>
+          <button onClick={sair}>{ambiente === 'desktop' ? t('Sair deste computador') : t('Sair deste navegador')}</button>
         </Cartao>
 
         <Cartao titulo={t('Notificações')}>
@@ -84,7 +87,7 @@ export function Configuracoes() {
               checked={config.notificacoesNativas}
               onChange={(e) => executar(() => salvarConfig({ notificacoesNativas: e.target.checked }), t('Salvo.'))}
             />{' '}
-            {t('Mostrar aviso do Windows')}
+            {ambiente === 'desktop' ? t('Mostrar aviso do Windows') : t('Mostrar aviso do navegador (com a aba em segundo plano)')}
           </label>
           <button onClick={() => executar(() => ponte.testarNotificacao(), t('Notificação de teste enviada.'))}>
             {t('Testar notificação')}
@@ -92,22 +95,26 @@ export function Configuracoes() {
         </Cartao>
 
         <Cartao titulo={t('Aplicativo')}>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={config.minimizarNaBandeja}
-              onChange={(e) => executar(() => salvarConfig({ minimizarNaBandeja: e.target.checked }), t('Salvo.'))}
-            />{' '}
-            {t('Ao fechar, continuar na bandeja (para receber alertas)')}
-          </label>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={config.iniciarComWindows}
-              onChange={(e) => executar(() => salvarConfig({ iniciarComWindows: e.target.checked }), t('Salvo.'))}
-            />{' '}
-            {t('Iniciar com o Windows')}
-          </label>
+          {ambiente === 'desktop' && (
+            <>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={config.minimizarNaBandeja}
+                  onChange={(e) => executar(() => salvarConfig({ minimizarNaBandeja: e.target.checked }), t('Salvo.'))}
+                />{' '}
+                {t('Ao fechar, continuar na bandeja (para receber alertas)')}
+              </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={config.iniciarComWindows}
+                  onChange={(e) => executar(() => salvarConfig({ iniciarComWindows: e.target.checked }), t('Salvo.'))}
+                />{' '}
+                {t('Iniciar com o Windows')}
+              </label>
+            </>
+          )}
           <Campo rotulo={t('Servidor da API')} dica={t('https:// obrigatório fora do localhost. Ao trocar, você precisa entrar de novo.')}>
             <div className="linha">
               <input value={servidor} onChange={(e) => setServidor(e.target.value)} />
@@ -173,7 +180,7 @@ export function Configuracoes() {
           </button>
         </Cartao>
 
-        <Cartao titulo={t('Dados deste computador')}>
+        <Cartao titulo={ambiente === 'desktop' ? t('Dados deste computador') : t('Dados deste navegador')}>
           <p className="secundario">
             {t(
               'O cache guarda cotações e telas já abertas. "Restaurar o app" volta ao padrão de fábrica: sai da conta, apaga a sessão salva, as configurações locais e o cache, e reinicia. Seus dados no servidor continuam lá.',
@@ -202,6 +209,15 @@ export function Configuracoes() {
         </Cartao>
 
         <Cartao titulo={t('Meus dados (LGPD)')}>
+          <p className="secundario">
+            <button type="button" className="link" onClick={() => setDocumento('privacidade')}>
+              <FileText size={15} /> {t('Política de privacidade')}
+            </button>{' '}
+            ·{' '}
+            <button type="button" className="link" onClick={() => setDocumento('termos')}>
+              <FileText size={15} /> {t('Termos de uso')}
+            </button>
+          </p>
           <button
             onClick={() =>
               executar(async () => {
@@ -259,6 +275,7 @@ export function Configuracoes() {
           </button>
         </Cartao>
       </div>
+      {documento && <DocumentoLegal tipo={documento} fechar={() => setDocumento(null)} />}
     </div>
   );
 }

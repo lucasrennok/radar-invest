@@ -1,4 +1,4 @@
-import { cadastroSchema, loginSchema } from '@radar/shared';
+import { cadastroSchema, loginSchema, VERSAO_DOCUMENTOS_LEGAIS } from '@radar/shared';
 import { count, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -28,7 +28,7 @@ export async function rotasAuth(app: FastifyInstance, ctx: Contexto): Promise<vo
         .insert(usuarios)
         .values({ nome: dados.nome, email: dados.email, senhaHash: await gerarHashSenha(dados.senha), papel: admin ? 'admin' : 'usuario' })
         .returning();
-      await auditoria.registrar('cadastro', novo!.id, req.ip);
+      await auditoria.registrar('cadastro', novo!.id, req.ip, dados.aceiteTermos ? { aceiteTermos: VERSAO_DOCUMENTOS_LEGAIS } : undefined);
       return reply.code(201).send(usuarioPublico(novo!));
     } catch (erro) {
       if (
