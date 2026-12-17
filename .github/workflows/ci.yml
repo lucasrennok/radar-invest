@@ -36,7 +36,11 @@ jobs:
       - run: npm run format:check
       - run: npm run build -w packages/shared
       - run: npm run typecheck
+      - name: Redis para o teste de várias instâncias
+        run: sudo apt-get install -y --no-install-recommends redis-server >/dev/null
       - run: npm test
+      - name: Versão web
+        run: npm run build:web -w apps/desktop
       - name: Tipos do app mobile
         working-directory: apps/mobile
         run: |

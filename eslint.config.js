@@ -9,6 +9,7 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/dist/**',
       '**/dist-electron/**',
+      '**/dist-web/**',
       '**/release/**',
       '**/coverage/**',
       'apps/mobile/**',
