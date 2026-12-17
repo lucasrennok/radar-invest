@@ -1422,3 +1422,330 @@ button.link {
   color: var(--baixa);
   background: color-mix(in srgb, var(--baixa) 15%, transparent);
 }
+
+/* ==================================================================
+   Login v2: vitrine com o gradiente do tema + formulário
+   ================================================================== */
+.tela-login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(420px, 1.05fr) 1fr;
+  background: var(--fundo);
+  place-items: stretch;
+}
+.login-vitrine {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 2.6rem 3rem;
+  color: var(--sobre-destaque);
+  background:
+    radial-gradient(circle at 85% 12%, color-mix(in srgb, #fff 18%, transparent), transparent 40%),
+    linear-gradient(
+      150deg,
+      var(--destaque),
+      color-mix(in srgb, var(--destaque) 55%, var(--alta)) 70%,
+      color-mix(in srgb, var(--destaque) 45%, #000) 120%
+    );
+}
+.login-vitrine::after {
+  content: '';
+  position: absolute;
+  inset: auto -120px -160px auto;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  border: 60px solid color-mix(in srgb, #fff 10%, transparent);
+}
+.login-vitrine .marca-login strong,
+.login .marca-login strong {
+  font-size: 1.3rem;
+}
+.login-vitrine .logo {
+  background: color-mix(in srgb, #fff 22%, transparent);
+  box-shadow: none;
+  color: inherit;
+  backdrop-filter: blur(4px);
+}
+.vitrine-texto h2 {
+  font-size: 2.1rem;
+  line-height: 1.15;
+  margin: 0 0 0.8rem;
+  max-width: 460px;
+}
+.vitrine-texto p {
+  margin: 0;
+  opacity: 0.85;
+  max-width: 460px;
+  line-height: 1.5;
+}
+.recursos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 1.4rem;
+  max-width: 560px;
+}
+.recursos li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.recursos li div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.recursos li small {
+  opacity: 0.8;
+  line-height: 1.35;
+  font-size: 0.84rem;
+}
+.icone-recurso {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: calc(var(--raio) * 0.7);
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, #fff 20%, transparent);
+  color: inherit;
+}
+.vitrine-cartoes {
+  position: relative;
+  margin-top: auto;
+  height: 190px;
+  max-width: 560px;
+  z-index: 1;
+}
+.vitrine-grafico {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 120px;
+  color: #fff;
+  opacity: 0.9;
+}
+.mini-cartao {
+  position: absolute;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--raio);
+  background: var(--fundo-2);
+  color: var(--texto);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+  z-index: 2;
+}
+.mini-cartao div {
+  display: flex;
+  flex-direction: column;
+}
+.mini-cartao small {
+  color: var(--texto-2);
+  font-size: 0.75rem;
+}
+.mini-cartao .icone-recurso {
+  width: 32px;
+  height: 32px;
+  background: color-mix(in srgb, var(--destaque) 15%, transparent);
+  color: var(--destaque);
+}
+.mini-cartao.um {
+  left: 0;
+  top: 0;
+}
+.mini-cartao.um strong {
+  color: var(--alta);
+}
+.mini-cartao.dois {
+  right: 8%;
+  top: 46px;
+}
+
+.login-lado {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+}
+.idioma-login {
+  position: absolute;
+  top: 1.4rem;
+  right: 1.6rem;
+}
+.tela-login .login {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+.tela-login .login h1 {
+  margin: 0;
+  font-size: 1.85rem;
+}
+.tela-login .login .subtitulo {
+  margin: 0 0 0.6rem;
+  color: var(--texto-2);
+}
+.abas-login {
+  width: 100%;
+  margin-bottom: 0.4rem;
+  background: var(--fundo-3);
+  border: none;
+  padding: 4px;
+  gap: 4px;
+}
+.abas-login button {
+  flex: 1;
+  border-radius: calc(var(--raio) * 0.6);
+  background: none;
+  color: var(--texto-2);
+  font-weight: 600;
+  padding: 0.55rem;
+}
+.abas-login button.ativo {
+  background: var(--fundo-2);
+  color: var(--texto);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.campo-icone .entrada-icone {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.85rem;
+  border-radius: calc(var(--raio) * 0.6);
+  background: var(--fundo-3);
+  border: 1px solid var(--linha);
+  color: var(--texto-2);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.campo-icone .entrada-icone:focus-within {
+  border-color: var(--destaque);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--destaque) 20%, transparent);
+}
+.campo-icone .entrada-icone input {
+  flex: 1;
+  border: none;
+  background: none;
+  padding: 0.75rem 0;
+  outline: none;
+  min-width: 0;
+}
+.campo-icone .entrada-icone input:focus {
+  outline: none;
+}
+.ver-senha {
+  background: none;
+  border: none;
+  padding: 0.3rem;
+  color: var(--texto-2);
+  display: grid;
+  place-items: center;
+}
+.ver-senha:hover {
+  color: var(--texto);
+}
+.botao-grande {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem;
+  font-size: 1rem;
+  margin-top: 0.3rem;
+}
+.aceite {
+  align-items: flex-start;
+  font-size: 0.88rem;
+  color: var(--texto-2);
+  line-height: 1.5;
+}
+.aceite input {
+  margin-top: 0.25rem;
+}
+.aceite .link {
+  padding: 0;
+  font-size: inherit;
+  display: inline;
+}
+.tela-login .login .links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.4rem;
+  font-size: 0.88rem;
+}
+.links-legais {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--texto-2);
+}
+.so-celular {
+  display: none !important;
+}
+@media (max-width: 980px) {
+  .tela-login {
+    grid-template-columns: 1fr;
+  }
+  .login-vitrine {
+    display: none;
+  }
+  .so-celular {
+    display: flex !important;
+  }
+}
+
+/* Leitor de documentos legais */
+.documento-legal {
+  width: min(760px, 92vw);
+  max-height: 86vh;
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+}
+.documento-corpo {
+  overflow-y: auto;
+  padding: 2rem 2.4rem;
+  line-height: 1.6;
+}
+.documento-corpo h1 {
+  font-size: 1.6rem;
+  margin-bottom: 0.2rem;
+}
+.documento-corpo h2 {
+  font-size: 1.1rem;
+  margin: 1.6rem 0 0.4rem;
+}
+.documento-corpo ul {
+  padding-left: 1.2rem;
+}
+.documento-corpo table {
+  margin: 0.6rem 0;
+}
+.documento-legal .fechar {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  background: var(--fundo-3);
+  color: var(--texto);
+}
+.login-vitrine .marca-login,
+.login .marca-login {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}

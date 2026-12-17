@@ -101,7 +101,7 @@ const montar = () =>
 describe('app desktop', () => {
   it('mostra o login e entra no painel', async () => {
     montar();
-    expect(await screen.findByText('Criar uma conta')).toBeTruthy();
+    expect(await screen.findByText('Bem-vindo de volta')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'l@x.com' } });
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'senhaForte123' } });
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
