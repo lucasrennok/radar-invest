@@ -36,7 +36,7 @@ O workflow já volta sozinho se o `/health` falhar. Manual:
 cd ~/radar-invest
 git log --oneline -5
 git checkout --detach <commit-anterior>
-docker compose up -d --build api
+docker compose up -d --build api caddy
 ```
 Se a versão nova tinha migração de banco que quebrou a antiga, restaure o backup feito antes do deploy (cenário 6).
 

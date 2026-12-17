@@ -31,12 +31,14 @@ git clone https://github.com/lucasrennok/radar-invest.git ~/radar-invest
 cd ~/radar-invest
 cp .env.example .env
 docker run --rm node:22-alpine node -e "const c=require('crypto');console.log('JWT_SECRET='+c.randomBytes(48).toString('base64url'));console.log('ENCRYPTION_KEY='+c.randomBytes(32).toString('base64'))"
-nano .env        # DOMINIO, POSTGRES_PASSWORD, JWT_SECRET, ENCRYPTION_KEY, BRAPI_TOKEN
+nano .env        # DOMINIO, POSTGRES_PASSWORD, JWT_SECRET, ENCRYPTION_KEY, BRAPI_TOKEN, CONTATO_PRIVACIDADE
 chmod 600 .env
 docker compose up -d --build
 docker compose logs -f api      # espere "Server listening"
 curl https://SEU_DOMINIO/health
 ```
+
+Pronto: `https://SEU_DOMINIO` abre a **versão web** e o mesmo domínio atende a API (o Caddy separa: `/`, `/index.html`, `/icon.png` e `/assets/*` são o site, o resto vai para a API).
 
 As migrações do banco rodam sozinhas quando a API sobe. **O primeiro cadastro vira administrador.** Depois de criar sua conta, se não quiser cadastro aberto, use `REGISTRATION_OPEN=false` e `docker compose up -d api`.
 
@@ -61,7 +63,7 @@ Crie também o environment `producao` (Settings → Environments) e marque **Req
 ```bash
 cd ~/radar-invest && git pull
 docker compose run --rm backup sh /backup.sh
-docker compose up -d --build api
+docker compose up -d --build api caddy
 ```
 
 ## 4. Instalador do Windows (.exe)

@@ -79,6 +79,15 @@ Entre com a **conta de teste**: `teste@radar.dev` / `RadarTeste2026`. Ela é adm
 - Os dados de mercado começam **simulados** (`MARKET_PROVIDER=mock`). Para dados reais, crie um token grátis em [brapi.dev](https://brapi.dev) e troque no `apps/api/.env`: `MARKET_PROVIDER=brapi` e `BRAPI_TOKEN=...`.
 - A conta de teste só existe em desenvolvimento (`DEMO_USER=true`); a API recusa essa opção em produção.
 
+Versão web (o mesmo app, no navegador):
+
+```bash
+npm run dev:web   # sobe a API e abre http://127.0.0.1:5173
+npm run build:web # gera apps/desktop/dist-web, pronto para servir em qualquer hospedagem estática
+```
+
+No navegador a sessão fica no `localStorage` (no desktop fica cifrada pelo Windows) e os avisos de alerta usam a notificação do navegador. Em produção o Caddy serve o site e a API no mesmo domínio.
+
 Celular:
 
 ```bash
@@ -98,9 +107,9 @@ npm test             # só os testes
 
 | Pacote | O que é testado |
 | --- | --- |
-| shared (41) | IR regressivo, IOF, renda fixa, juros compostos, projeção de FIIs, indicadores técnicos e fundamentalistas, sentimento, validações, cliente da API (refresh automático, refresh único em paralelo, rede caindo) |
-| api (51) | cadastro, login, bloqueio após 5 erros, limite por IP, rotação de refresh token e detecção de reuso, troca de senha derrubando sessões, CORS, cabeçalhos de segurança, isolamento entre usuários, cifra no banco, alertas disparando com cooldown, push, WebSocket de ponta a ponta, exportação e exclusão (LGPD), permissões de admin, carteira (preço médio, venda parcial, isolamento), resumo diário em dias úteis, limpeza de dados antigos, apagar dados mantendo a conta, conta de teste, **fuzzing de todas as rotas** com entradas maliciosas, parsers da brapi, do Banco Central e de RSS |
-| desktop (5) | login → painel, carteira, calculadora, validação do servidor, leitura de números em formato brasileiro |
+| shared (42) | IR regressivo, IOF, renda fixa, juros compostos, projeção de FIIs, indicadores técnicos e fundamentalistas, sentimento, validações, cliente da API (refresh automático, refresh único em paralelo, rede caindo) |
+| api (57) | cadastro, aceite dos termos, login, bloqueio após 5 erros, limite por IP, rotação de refresh token e detecção de reuso, troca de senha derrubando sessões, CORS, cabeçalhos de segurança, isolamento entre usuários, cifra no banco, alertas disparando com cooldown, push, WebSocket de ponta a ponta, exportação e exclusão (LGPD), permissões de admin, carteira (preço médio, venda parcial, isolamento), resumo diário em dias úteis, limpeza de dados antigos, apagar dados mantendo a conta, conta de teste, **fuzzing de todas as rotas** com entradas maliciosas, **duas instâncias com Redis** (WebSocket, limite e líder dos jobs), parsers da brapi, do Banco Central e de RSS |
+| desktop (9) | tradução completa PT/EN, login → painel, carteira, calculadora, validação do servidor, leitura de números em formato brasileiro |
 
 Os testes da API sobem um PostgreSQL real em memória (PGlite), então valem como **testes de regressão** de ponta a ponta das rotas.
 
@@ -116,7 +125,7 @@ Ou pelo GitHub: **Actions → Desktop (.exe) → Run workflow**. Veja [docs/depl
 
 | Workflow | O que faz |
 | --- | --- |
-| CI | lint, formatação, tipos e testes |
+| CI | lint, formatação, tipos, testes e build da versão web |
 | Segurança | gitleaks, npm audit e CodeQL (análise estática) |
 | DAST (ZAP) | sobe a API e ataca todas as rotas com o OWASP ZAP (análise dinâmica) |
 | Desktop (.exe) | gera o instalador NSIS e cria um Release em rascunho |
@@ -131,6 +140,8 @@ Nenhum roda sozinho. Para ligar o CI em push/PR, crie a variável `ACTIONS_ENABL
 - [Contingência](docs/contingencia.md): o que fazer quando algo cai
 - [Segurança](docs/seguranca.md): como os dados são protegidos e troca de chaves
 - [API](docs/api.md): rotas
+- [Escalar](docs/escalar.md): Redis e banco gerenciado para muitos usuários (desligado por padrão)
+- [Política de Privacidade](apps/desktop/src/legal/privacidade.pt.md) e [Termos de Uso](apps/desktop/src/legal/termos.pt.md), também abertos dentro do app
 
 ## Licença
 
