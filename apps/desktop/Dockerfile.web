@@ -1,0 +1,18 @@
+# Versão web + proxy HTTPS. Build a partir da raiz: docker build -f apps/desktop/Dockerfile.web .
+# ---------- 1) build do site (React/Vite)
+FROM node:22-alpine AS build
+ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1
+WORKDIR /app
+COPY package.json package-lock.json tsconfig.base.json ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/api/package.json apps/api/
+COPY apps/desktop/package.json apps/desktop/
+RUN npm ci -w packages/shared -w apps/desktop --include-workspace-root=false --ignore-scripts --no-audit --no-fund
+COPY packages/shared packages/shared
+COPY apps/desktop apps/desktop
+RUN npm run build -w packages/shared && npm run build:web -w apps/desktop
+
+# ---------- 2) Caddy servindo o site e encaminhando a API
+FROM caddy:2-alpine
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/apps/desktop/dist-web /srv

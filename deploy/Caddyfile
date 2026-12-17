@@ -1,14 +1,44 @@
-# HTTPS automático (Let's Encrypt) para o domínio definido em DOMINIO no .env
+# HTTPS automático (Let's Encrypt) para o domínio em DOMINIO no .env.
+# O mesmo domínio serve a versão web (arquivos em /srv) e a API (container api:3333).
 {$DOMINIO} {
 	encode zstd gzip
+
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		-Server
 	}
+
 	request_body {
 		max_size 512KB
 	}
-	reverse_proxy api:3333
+
+	# Site: só estes caminhos são arquivos estáticos. Todo o resto é API.
+	@site path / /index.html /icon.png /assets/*
+	handle @site {
+		root * /srv
+		@imutavel path /assets/*
+		header @imutavel Cache-Control "public, max-age=31536000, immutable"
+		header /index.html Cache-Control "no-cache"
+		file_server
+	}
+
+	# Com uma instância, "api" é um container só. Com várias (docker compose up --scale api=3),
+	# o Caddy consulta o DNS do Docker a cada 10 s e reparte entre elas.
+	handle {
+		reverse_proxy {
+			dynamic a api 3333 {
+				refresh 10s
+			}
+			lb_policy round_robin
+			lb_try_duration 5s
+			fail_duration 10s
+		}
+	}
+
 	log {
 		output stdout
 		format json
