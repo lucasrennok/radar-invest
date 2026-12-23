@@ -132,7 +132,7 @@ Ou pelo GitHub: **Actions → Desktop (.exe) → Run workflow**. Veja [docs/depl
 | Mobile (EAS) | build Android/iOS na nuvem do Expo |
 | Deploy API | testes → backup → deploy por SSH com rollback automático |
 
-Nenhum roda sozinho. Para ligar o CI em push/PR, crie a variável `ACTIONS_ENABLED=true` no repositório e descomente o gatilho no arquivo.
+CI e Segurança rodam sozinhos em todo PR e em push na `main` (Segurança também toda segunda-feira). Os outros são manuais.
 
 ## Documentação
 
