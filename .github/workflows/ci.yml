@@ -1,13 +1,12 @@
 # Verificação completa (lint, formatação, tipos e testes de regressão).
-# Manual por padrão: rode em Actions → CI → Run workflow.
-# Para rodar sozinho em push/PR, crie a variável do repositório ACTIONS_ENABLED=true e descomente "push"/"pull_request".
+# Roda em todo PR e em push na main; também dá para rodar em Actions → CI → Run workflow.
 name: CI
 
 on:
   workflow_dispatch:
-  # push:
-  #   branches: [main]
-  # pull_request:
+  push:
+    branches: [main]
+  pull_request:
 
 permissions:
   contents: read
@@ -18,7 +17,6 @@ concurrency:
 
 jobs:
   verificar:
-    if: github.event_name == 'workflow_dispatch' || vars.ACTIONS_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
