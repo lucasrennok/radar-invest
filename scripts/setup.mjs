@@ -2,7 +2,7 @@
 // Uso: npm install  →  npm run setup
 import { execSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const [maior, menor] = process.versions.node.split('.').map(Number);
 if (maior < 22 || (maior === 22 && menor < 12)) {
@@ -11,15 +11,16 @@ if (maior < 22 || (maior === 22 && menor < 12)) {
 }
 
 const env = 'apps/api/.env';
-if (existsSync(env)) {
-  console.log(`✔ ${env} já existe (não mexi).`);
-} else {
-  copyFileSync('apps/api/.env.example', env);
-  const conteudo = readFileSync(env, 'utf8')
-    .replace(/^JWT_SECRET=.*$/m, `JWT_SECRET=${randomBytes(48).toString('base64url')}`)
-    .replace(/^ENCRYPTION_KEY=.*$/m, `ENCRYPTION_KEY=${randomBytes(32).toString('base64')}`);
-  writeFileSync(env, conteudo, { mode: 0o600 });
+const conteudo = readFileSync('apps/api/.env.example', 'utf8')
+  .replace(/^JWT_SECRET=.*$/m, `JWT_SECRET=${randomBytes(48).toString('base64url')}`)
+  .replace(/^ENCRYPTION_KEY=.*$/m, `ENCRYPTION_KEY=${randomBytes(32).toString('base64')}`);
+try {
+  // "wx" cria o arquivo só se ele não existir e já com permissão restrita
+  writeFileSync(env, conteudo, { mode: 0o600, flag: 'wx' });
   console.log(`✔ ${env} criado com chaves novas.`);
+} catch (erro) {
+  if (erro.code !== 'EEXIST') throw erro;
+  console.log(`✔ ${env} já existe (não mexi).`);
 }
 
 console.log('… compilando o pacote compartilhado');
